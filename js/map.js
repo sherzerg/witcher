@@ -215,6 +215,7 @@
   var targetLayer = null;
   var targetTimer = null;
   var districtLayerById = {};
+  var districtVertsById = {};
   var districtMetaList = [];
   var hoveredDistrictId = null;
   var currentStats = {};
@@ -693,6 +694,163 @@
       transits[i].el.style.setProperty('--nudge-x', (Math.round(transits[i].dx * 2) / 2) + 'px');
       transits[i].el.style.setProperty('--nudge-y', (Math.round(transits[i].dy * 2) / 2) + 'px');
     }
+
+    applyNeighborBadgeDeconfliction();
+  }
+
+  function extractSampledVerts(feature) {
+    var out = [];
+    var geom = feature && feature.geometry;
+    if (!geom) return out;
+    var polys = geom.type === 'Polygon' ? [geom.coordinates] : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+    for (var p = 0; p < polys.length; p += 1) {
+      var ring = polys[p] && polys[p][0];
+      if (!Array.isArray(ring) || ring.length === 0) continue;
+      var step = Math.max(1, Math.floor(ring.length / 120));
+      for (var i = 0; i < ring.length; i += step) {
+        out.push([ring[i][1], ring[i][0]]);
+      }
+    }
+    return out;
+  }
+
+  function approxDistMeters(a, b) {
+    var dy = (a[0] - b[0]) * 111320;
+    var dx = (a[1] - b[1]) * 111320 * 0.5;
+    return Math.hypot(dx, dy);
+  }
+
+  // Вычисляет точку герба соседнего района прямо у общей границы с открытым районом
+  function computeBorderAnchor(activeId, neighborMeta) {
+    var vA = districtVertsById[activeId];
+    var vB = districtVertsById[neighborMeta.id];
+    var fallback = {
+      anchor: neighborMeta.anchor,
+      platePos: DISTRICT_PLATE_POS[neighborMeta.id] || 'bottom',
+      isAdjacent: false
+    };
+    if (!vA || !vB || vA.length === 0 || vB.length === 0) {
+      return fallback;
+    }
+
+    var minD = Infinity;
+    var dists = new Array(vB.length);
+    for (var i = 0; i < vB.length; i += 1) {
+      var pb = vB[i];
+      var best = Infinity;
+      for (var j = 0; j < vA.length; j += 1) {
+        var d = approxDistMeters(vA[j], pb);
+        if (d < best) best = d;
+      }
+      if (best < minD) minD = best;
+      dists[i] = best;
+    }
+
+    // Притягиваем к границе только реальных смежных соседей (<= 450 м по границе / через реку)
+    if (minD > 450) {
+      return fallback;
+    }
+
+    var sumLat = 0;
+    var sumLng = 0;
+    var count = 0;
+    var band = minD + 850;
+    for (var k = 0; k < vB.length; k += 1) {
+      if (dists[k] <= band) {
+        sumLat += vB[k][0];
+        sumLng += vB[k][1];
+        count += 1;
+      }
+    }
+    if (count === 0) {
+      return fallback;
+    }
+
+    var midLat = sumLat / count;
+    var midLng = sumLng / count;
+    var homeB = neighborMeta.anchor;
+    var homeA = DISTRICT_BADGE_ANCHORS[activeId] || [midLat, midLng];
+
+    // Сдвигаем герб чуть вглубь соседнего района, чтобы не закрывал знаки «?» активного района
+    var stepMeters = 320;
+    var activeLayer = districtLayerById[activeId];
+    if (activeLayer && activeLayer.getBounds) {
+      var bA = activeLayer.getBounds();
+      var spanMeters = approxDistMeters([bA.getSouth(), bA.getWest()], [bA.getNorth(), bA.getEast()]);
+      stepMeters = Math.min(760, Math.max(220, spanMeters * 0.042));
+    }
+
+    var vy = homeB[0] - midLat;
+    var vx = (homeB[1] - midLng) * 0.5;
+    var len = Math.hypot(vx, vy) || 1;
+    var pLat = midLat + (vy / len) * (stepMeters / 111320);
+    var pLng = midLng + (vx / len) * (stepMeters / (111320 * 0.5));
+
+    // Направляем подпись наружу от центра активного района
+    var outY = pLat - homeA[0];
+    var outX = (pLng - homeA[1]) * 0.5;
+    var platePos;
+    if (Math.abs(outY) >= Math.abs(outX)) {
+      platePos = outY >= 0 ? 'top' : 'bottom';
+    } else {
+      platePos = outX >= 0 ? 'right' : 'left';
+    }
+
+    return {
+      anchor: [pLat, pLng],
+      platePos: platePos,
+      isAdjacent: true
+    };
+  }
+
+  function applyNeighborBadgeDeconfliction() {
+    if (!map || !districtBadgesLayer || !currentSelectedDistrictId || isWorldMapMode() || isStreetZoom()) {
+      return;
+    }
+    var items = [];
+    districtBadgesLayer.eachLayer(function (marker) {
+      var el = marker.getElement && marker.getElement();
+      if (!el) return;
+      el.style.setProperty('--nudge-x', '0px');
+      el.style.setProperty('--nudge-y', '0px');
+      var lp = map.latLngToLayerPoint(marker.getLatLng());
+      items.push({ el: el, bx: lp.x, by: lp.y, dx: 0, dy: 0 });
+    });
+
+    var minDist = 66;
+    var maxNudge = 44;
+    for (var iter = 0; iter < 4; iter += 1) {
+      for (var i = 0; i < items.length; i += 1) {
+        for (var j = i + 1; j < items.length; j += 1) {
+          var a = items[i];
+          var b = items[j];
+          var vx = (b.bx + b.dx) - (a.bx + a.dx);
+          var vy = (b.by + b.dy) - (a.by + a.dy);
+          var dist = Math.hypot(vx, vy);
+          if (dist < minDist) {
+            var ux = dist < 0.01 ? Math.cos(i * 1.7 + j) : vx / dist;
+            var uy = dist < 0.01 ? Math.sin(i * 1.7 + j) : vy / dist;
+            var push = (minDist - dist) * 0.5;
+            a.dx -= ux * push;
+            a.dy -= uy * push;
+            b.dx += ux * push;
+            b.dy += uy * push;
+          }
+        }
+      }
+      for (var k = 0; k < items.length; k += 1) {
+        var len = Math.hypot(items[k].dx, items[k].dy);
+        if (len > maxNudge) {
+          items[k].dx *= maxNudge / len;
+          items[k].dy *= maxNudge / len;
+        }
+      }
+    }
+
+    for (var m = 0; m < items.length; m += 1) {
+      items[m].el.style.setProperty('--nudge-x', Math.round(items[m].dx) + 'px');
+      items[m].el.style.setProperty('--nudge-y', Math.round(items[m].dy) + 'px');
+    }
   }
 
   function renderDistrictBadges() {
@@ -717,7 +875,10 @@
       else if (pct >= 25) milestone = '25%';
 
       var iconSvg = DISTRICT_ICONS[meta.id] || DISTRICT_ICONS.tsentralny;
-      var platePos = DISTRICT_PLATE_POS[meta.id] || 'bottom';
+      var placement = currentSelectedDistrictId
+        ? computeBorderAnchor(currentSelectedDistrictId, meta)
+        : { anchor: meta.anchor, platePos: DISTRICT_PLATE_POS[meta.id] || 'bottom', isAdjacent: false };
+      var platePos = placement.platePos;
       var clearedMark = isCleared ? ' ✓' : '';
       var barHtml = stat.discovered > 0
         ? '<span class="district-badge__bar" style="width:' + Math.min(100, pct) + '%"></span>'
@@ -727,7 +888,9 @@
         : '';
 
       var html =
-        '<div class="district-badge district-badge--plate-' + platePos + (isCleared ? ' is-cleared' : '') + '">' +
+        '<div class="district-badge district-badge--plate-' + platePos +
+        (isCleared ? ' is-cleared' : '') +
+        (placement.isAdjacent ? ' is-border-neighbor' : '') + '">' +
         '<div class="district-badge__icon">' + iconSvg + barHtml + milestoneHtml + '</div>' +
         '<div class="district-badge__plate">' +
         '<span class="district-badge__name">' + escapeHtml(meta.name) + clearedMark + '</span>' +
@@ -735,14 +898,14 @@
         '</div>' +
         '</div>';
 
-      var marker = L.marker(meta.anchor, {
+      var marker = L.marker(placement.anchor, {
         icon: L.divIcon({
           html: html,
           className: 'district-badge-wrapper',
           iconSize: [44, 44],
           iconAnchor: [22, 22]
         }),
-        zIndexOffset: 200
+        zIndexOffset: placement.isAdjacent ? 260 : 200
       });
 
       marker.on('click', function () {
@@ -1061,6 +1224,7 @@
     currentStats = stats || {};
     currentSelectedDistrictId = selectedDistrictId || null;
     districtLayerById = {};
+    districtVertsById = {};
     districtMetaList = [];
 
     if (districtsLayer) {
@@ -1075,6 +1239,7 @@
         var districtId = feature.properties.id;
         var districtName = feature.properties.name;
         districtLayerById[districtId] = layer;
+        districtVertsById[districtId] = extractSampledVerts(feature);
 
         var fallbackCenter = layer.getBounds().getCenter();
         var anchor = DISTRICT_BADGE_ANCHORS[districtId] || [fallbackCenter.lat, fallbackCenter.lng];
@@ -1275,13 +1440,13 @@
   function getFitPadding() {
     if (window.innerWidth > 768) {
       return {
-        paddingTopLeft: [288, 36],
-        paddingBottomRight: [36, 74]
+        paddingTopLeft: [300, 56],
+        paddingBottomRight: [56, 84]
       };
     }
     return {
-      paddingTopLeft: [20, 62],
-      paddingBottomRight: [20, 26]
+      paddingTopLeft: [24, 66],
+      paddingBottomRight: [24, 34]
     };
   }
 

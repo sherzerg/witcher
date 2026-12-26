@@ -1120,7 +1120,8 @@ path.leaflet-interactive:focus {
 #map.map-district-mode .district-badge {
   width: 34px;
   height: 34px;
-  opacity: 0.9;
+  opacity: 0.92;
+  transform: translate(var(--nudge-x, 0px), var(--nudge-y, 0px));
 }
 
 #map.map-district-mode .district-badge:hover {
