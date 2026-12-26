@@ -54,6 +54,20 @@ body {
   filter: grayscale(60%) sepia(18%) contrast(95%) brightness(92%);
 }
 
+#map.map-theme-engraving .leaflet-tile-pane {
+  filter: grayscale(100%) contrast(116%) brightness(96%);
+}
+
+#map.map-theme-dusk .leaflet-tile-pane {
+  filter: grayscale(72%) sepia(24%) contrast(106%) brightness(64%);
+}
+
+#map.map-witcher-sense .marker-unknown--unusual {
+  background-color: rgba(21, 20, 18, 0.92);
+  border: 1px solid #F0A835;
+  transform: translate(var(--nudge-x, 0px), var(--nudge-y, 0px)) scale(calc(var(--marker-scale, 1) * 1.18));
+}
+
 .leaflet-container .leaflet-interactive:focus,
 path.leaflet-interactive:focus {
   outline: none;
@@ -146,9 +160,13 @@ path.leaflet-interactive:focus {
   max-height: calc(100vh - 36px);
   display: flex;
   flex-direction: column;
-  padding: 14px 14px 12px;
+  padding: 12px 14px 10px;
   overflow: hidden;
   user-select: none;
+}
+
+.hud-panel.is-legend {
+  border-color: var(--accent-gold);
 }
 
 .hud-section {
@@ -186,10 +204,50 @@ path.leaflet-interactive:focus {
   transition: width 0.25s ease-out;
 }
 
+.hud-rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hud-rank {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.hud-rank__seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.hud-rank__seal svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.hud-rank__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .hud-divider {
   height: 1px;
   background-color: #3E3323;
-  margin: 8px 0;
+  margin: 7px 0;
   flex-shrink: 0;
 }
 
@@ -393,6 +451,28 @@ path.leaflet-interactive:focus {
   flex-shrink: 0;
 }
 
+.hud-feedback {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid #2D261C;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.hud-feedback__link {
+  display: inline-block;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.hud-feedback__link:hover,
+.hud-feedback__link:focus-visible {
+  color: var(--accent-gold);
+  text-decoration: underline;
+  outline: none;
+}
+
 /* Ползунок выбора масштаба при открытии района */
 .zoom-control {
   margin-top: 6px;
@@ -547,6 +627,10 @@ path.leaflet-interactive:focus {
   pointer-events: none;
 }
 
+.sys-btn[hidden] {
+  display: none;
+}
+
 /* Быстрое переключение масштаба поверх карты */
 .map-quick-nav {
   position: fixed;
@@ -577,6 +661,19 @@ path.leaflet-interactive:focus {
 
 .sys-btn--compact:active {
   padding: 6px 5px 4px 7px;
+}
+
+.sys-btn--mini {
+  padding: 3px 6px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sys-btn--mini:active,
+.sys-btn--mini.is-visited {
+  padding: 4px 5px 2px 7px;
 }
 
 .sys-btn--icon {
@@ -1268,6 +1365,289 @@ path.leaflet-interactive:focus {
   border-radius: 0;
 }
 
+/* ---------- Модальное окно «НАГРАДЫ И КОНТРАКТЫ» ---------- */
+
+.rewards-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.rewards-modal[hidden] {
+  display: none;
+}
+
+.rewards-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(10, 9, 8, 0.72);
+}
+
+.rewards-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(740px, 100%);
+  max-height: calc(100vh - 36px);
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(15, 14, 12, 0.96);
+  border: 1px solid var(--panel-border);
+  border-radius: 0;
+  color: var(--text-main);
+  padding: 16px 18px 14px;
+  overflow: hidden;
+}
+
+.rewards-modal__header {
+  padding-right: 28px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.rewards-modal__title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-gold);
+}
+
+.rewards-modal__summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.rewards-modal__count {
+  color: var(--text-main);
+}
+
+.rewards-modal__active-title {
+  color: var(--accent-gold);
+}
+
+.rewards-modal__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #3E3323;
+  flex-shrink: 0;
+}
+
+.rewards-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rewards-tabs .sys-btn--compact {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+}
+
+.rewards-themes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.rewards-themes__label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border) #141210;
+}
+
+.rewards-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rewards-grid::-webkit-scrollbar-track {
+  background-color: #141210;
+  border-left: 1px solid #2C251B;
+}
+
+.rewards-grid::-webkit-scrollbar-thumb {
+  background-color: var(--panel-border);
+  border-radius: 0;
+}
+
+.reward-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background-color: rgba(24, 21, 17, 0.92);
+  border: 1px solid #3E3323;
+  border-radius: 0;
+}
+
+.reward-card.is-unlocked {
+  border-color: var(--accent-gold);
+  background-color: rgba(31, 26, 19, 0.96);
+}
+
+.reward-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.reward-card__icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #141210;
+  border: 1px solid #3E3323;
+  border-radius: 0;
+  color: #6B6356;
+}
+
+.reward-card.is-unlocked .reward-card__icon {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.reward-card__icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.reward-card__head {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.reward-card__title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.reward-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.reward-card.is-unlocked .reward-card__title {
+  color: var(--accent-gold);
+}
+
+.reward-card__group {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #847A6A;
+  flex-shrink: 0;
+}
+
+.reward-card__cond {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.reward-card__prog-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reward-card__bar {
+  flex: 1 1 auto;
+  height: 5px;
+  background-color: #141210;
+  border: 1px solid #3E3323;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.reward-card__bar-fill {
+  height: 100%;
+  background-color: #7A633E;
+}
+
+.reward-card.is-unlocked .reward-card__bar-fill {
+  background-color: var(--accent-gold);
+}
+
+.reward-card__ratio {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.reward-card.is-unlocked .reward-card__ratio {
+  color: var(--accent-gold);
+}
+
+.reward-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 5px;
+  border-top: 1px solid #2B241A;
+}
+
+.reward-card__reward {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.reward-card.is-unlocked .reward-card__reward {
+  color: #E2DACB;
+}
+
+.rewards-empty {
+  grid-column: 1 / -1;
+  padding: 20px 10px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 /* Плоский тёмный тултип для районов и маркеров */
 .leaflet-tooltip.map-tooltip {
   background-color: rgba(15, 14, 12, 0.94);
@@ -1347,5 +1727,22 @@ path.leaflet-interactive:focus {
     border-right: none;
     border-bottom: none;
     padding: 14px 14px 18px;
+  }
+
+  .rewards-modal {
+    padding: 10px;
+  }
+
+  .rewards-modal__dialog {
+    max-height: calc(100vh - 20px);
+    padding: 12px 12px 10px;
+  }
+
+  .rewards-modal__title {
+    font-size: 18px;
+  }
+
+  .rewards-grid {
+    grid-template-columns: 1fr;
   }
 }

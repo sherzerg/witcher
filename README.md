@@ -25,4 +25,7 @@
 ## Автоматический деплой на GitHub Pages
 Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) при каждом `git push` в ветку `main` автоматически собирает статику в `_site/` и публикует её на **GitHub Pages** с HTTPS.
 
+## Обратная связь и доработка
+По вопросам доработки карты, предложениям новых мест и найденным ошибкам можно написать автору в Telegram: [@N6818](https://t.me/N6818).
+
 © sherzerg — Все права защищены (All Rights Reserved).

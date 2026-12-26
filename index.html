@@ -34,6 +34,7 @@
     <button id="btn-quick-city" class="sys-btn sys-btn--compact" type="button" title="Показать все 18 районов города">ВЕСЬ ГОРОД</button>
     <button id="btn-quick-district" class="sys-btn sys-btn--compact" type="button" title="Сначала выберите район на карте или в списке" disabled>ВЕСЬ РАЙОН</button>
     <button id="btn-locate" class="sys-btn sys-btn--compact" type="button" title="Показать моё местоположение на карте">ГДЕ Я?</button>
+    <button id="btn-witcher-sense" class="sys-btn sys-btn--compact" type="button" title="Ведьмачье чутьё: подсветить неординарные места на 5 с" hidden>ЧУТЬЁ</button>
   </div>
 
   <!-- Кнопка открытия левого меню на мобильных экранах -->
@@ -50,6 +51,13 @@
       </div>
       <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
         <div id="progress-fill" class="progress-bar__fill"></div>
+      </div>
+      <div class="hud-rank-row">
+        <span class="hud-rank">
+          <span id="hud-rank-seal" class="hud-rank__seal" aria-hidden="true"></span>
+          <span id="hud-rank-label" class="hud-rank__label">Новичок</span>
+        </span>
+        <button id="btn-rewards" class="sys-btn sys-btn--mini" type="button" title="Открыть окно наград и контрактов">НАГРАДЫ 0/25</button>
       </div>
     </section>
 
@@ -142,6 +150,10 @@
       <button id="btn-import-progress" class="sys-btn sys-btn--compact" type="button" title="Загрузить прогресс из JSON">ИМПОРТ</button>
       <input type="file" id="input-import-progress" accept=".json,application/json" hidden>
     </div>
+
+    <div class="hud-feedback">
+      <a class="hud-feedback__link" href="https://t.me/N6818" target="_blank" rel="noopener noreferrer" title="Написать автору в Telegram по идеям, ошибкам и доработкам карты">Доработки и идеи: Telegram @N6818</a>
+    </div>
   </aside>
 
   <!-- Правая карточка места (на мобильных — шторка снизу) -->
@@ -170,6 +182,43 @@
     </div>
   </aside>
 
+  <!-- Модальное окно «НАГРАДЫ И КОНТРАКТЫ» -->
+  <div id="rewards-modal" class="rewards-modal" role="dialog" aria-modal="true" aria-labelledby="rewards-modal-title" aria-hidden="true" hidden>
+    <div id="rewards-modal-backdrop" class="rewards-modal__backdrop"></div>
+    <div class="rewards-modal__dialog">
+      <button id="btn-close-rewards" class="card-close" type="button" aria-label="Закрыть окно наград" title="Закрыть (Esc)">×</button>
+
+      <header class="rewards-modal__header">
+        <h2 id="rewards-modal-title" class="rewards-modal__title">НАГРАДЫ И КОНТРАКТЫ</h2>
+        <div class="rewards-modal__summary">
+          <span id="rewards-progress-text" class="rewards-modal__count">ОТКРЫТО: 0 / 25</span>
+          <span id="rewards-active-title" class="rewards-modal__active-title">ТИТУЛ: НОВИЧОК</span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rewards-progress-bar">
+          <div id="rewards-progress-fill" class="progress-bar__fill"></div>
+        </div>
+      </header>
+
+      <div class="rewards-modal__toolbar">
+        <div id="rewards-tabs" class="rewards-tabs" role="tablist" aria-label="Фильтр наград">
+          <button type="button" class="sys-btn sys-btn--compact is-visited" data-rewards-tab="all" role="tab" aria-selected="true">ВСЕ</button>
+          <button type="button" class="sys-btn sys-btn--compact" data-rewards-tab="unlocked" role="tab" aria-selected="false">ОТКРЫТЫЕ</button>
+          <button type="button" class="sys-btn sys-btn--compact" data-rewards-tab="locked" role="tab" aria-selected="false">В ПРОЦЕССЕ</button>
+          <button type="button" class="sys-btn sys-btn--compact" data-rewards-tab="contract" role="tab" aria-selected="false">КОНТРАКТЫ</button>
+        </div>
+
+        <div id="rewards-themes" class="rewards-themes" aria-label="Стиль подложки карты">
+          <span class="rewards-themes__label">СТИЛЬ КАРТЫ:</span>
+          <button type="button" class="sys-btn sys-btn--mini is-visited" data-map-theme="parchment">ПЕРГАМЕНТ</button>
+          <button type="button" class="sys-btn sys-btn--mini" data-map-theme="engraving" disabled title="Откроется за 10 мест">ГРАВЮРА</button>
+          <button type="button" class="sys-btn sys-btn--mini" data-map-theme="dusk" disabled title="Откроется за 50 мест">СУМЕРКИ</button>
+        </div>
+      </div>
+
+      <div id="rewards-grid" class="rewards-grid" aria-live="polite"></div>
+    </div>
+  </div>
+
   <!-- Скрипты библиотек через CDN -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
@@ -177,6 +226,7 @@
   <!-- Модули приложения (строгий порядок загрузки) -->
   <script src="js/sound.js"></script>
   <script src="js/map.js"></script>
+  <script src="js/achievements.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -217,6 +217,7 @@
   var worldOverviewZoom = 10;
   var currentMarkerScale = 1.2;
   var deconflictRafId = null;
+  var witcherSenseTimer = null;
   var isMapDragging = false;
   var isPointerDown = false;
   var districtHoverTooltip = null;
@@ -1290,6 +1291,32 @@
     scheduleDeconfliction();
   }
 
+  function setMapTheme(themeId) {
+    if (!mapEl) {
+      return;
+    }
+    mapEl.classList.remove('map-theme-engraving', 'map-theme-dusk');
+    if (themeId === 'engraving') {
+      mapEl.classList.add('map-theme-engraving');
+    } else if (themeId === 'dusk') {
+      mapEl.classList.add('map-theme-dusk');
+    }
+  }
+
+  function pulseWitcherSense() {
+    if (!mapEl) {
+      return;
+    }
+    if (witcherSenseTimer) {
+      clearTimeout(witcherSenseTimer);
+    }
+    mapEl.classList.add('map-witcher-sense');
+    witcherSenseTimer = setTimeout(function () {
+      mapEl.classList.remove('map-witcher-sense');
+      witcherSenseTimer = null;
+    }, 5000);
+  }
+
   function showUserLocation(lat, lng) {
     if (!map || !userLocationLayer || !Number.isFinite(lat) || !Number.isFinite(lng)) {
       return;
@@ -1365,6 +1392,8 @@
     renderPorts: renderPorts,
     setPortsVisible: setPortsVisible,
     setMarkerScale: setMarkerScale,
+    setMapTheme: setMapTheme,
+    pulseWitcherSense: pulseWitcherSense,
     focusDistrict: focusDistrict,
     setPreferredDistrictZoom: setPreferredDistrictZoom,
     highlightTargetPlace: highlightTargetPlace,
