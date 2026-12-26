@@ -269,9 +269,11 @@
     </div>
   </div>
 
-  <!-- Скрипты библиотек через CDN (Supabase загружается лениво в js/cloud.js, не блокируя карту) -->
+  <!-- Скрипты библиотек (Leaflet через CDN; Supabase и QR-генератор — локально, грузятся сразу с сайтом) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script src="js/vendor/qrcode.min.js"></script>
 
   <!-- Модули приложения (строгий порядок загрузки) -->
   <script src="js/sound.js"></script>

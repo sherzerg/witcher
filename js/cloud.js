@@ -9,8 +9,8 @@
 
   var TABLE_NAME = 'user_progress';
   var PUSH_DEBOUNCE_MS = 600;
-  var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';
-  var QR_SDK_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+  var SDK_URL = 'js/vendor/supabase.min.js';
+  var QR_SDK_URL = 'js/vendor/qrcode.min.js';
 
   var client = null;
   var sdkPromise = null;
@@ -406,13 +406,8 @@
 
     setStatus('signed-out', '');
 
-    // Грузим SDK в фоне только если пользователь уже входил или вернулся по ссылке из письма.
-    // Для остальных посетителей карта открывается мгновенно без запросов к jsDelivr.
-    if (hasStoredSession() || hasAuthUrlParams()) {
-      setTimeout(function () {
-        ensureClient();
-      }, 0);
-    }
+    // Локальные библиотеки уже загружены вместе со страницей — сразу инициализируем клиент.
+    ensureClient();
   }
 
   function loadQrSdk() {
