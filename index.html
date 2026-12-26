@@ -116,9 +116,12 @@
       </div>
     </div>
 
-    <!-- Нижняя панель: звук и ссылка на Telegram -->
+    <!-- Нижняя панель: звук, облако и ссылка на Telegram -->
     <div class="hud-footer">
-      <button id="btn-sound" class="sys-btn sys-btn--icon" type="button" title="Звук включён" aria-label="Переключить звук" aria-pressed="true"></button>
+      <div class="hud-footer__left">
+        <button id="btn-sound" class="sys-btn sys-btn--icon" type="button" title="Звук включён" aria-label="Переключить звук" aria-pressed="true"></button>
+        <button id="btn-cloud" class="sys-btn sys-btn--mini" type="button" title="Облачное сохранение прогресса">ОБЛАКО</button>
+      </div>
       <a class="hud-feedback__link" href="https://t.me/N6818" target="_blank" rel="noopener noreferrer" title="Написать автору в Telegram по идеям, ошибкам и доработкам карты">Доработки: Telegram @N6818</a>
     </div>
   </aside>
@@ -186,14 +189,82 @@
     </div>
   </div>
 
+  <!-- Модальное окно «ОБЛАКО И СИНХРОНИЗАЦИЯ» -->
+  <div id="cloud-modal" class="rewards-modal" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title" aria-hidden="true" hidden>
+    <div id="cloud-modal-backdrop" class="rewards-modal__backdrop"></div>
+    <div class="rewards-modal__dialog cloud-modal__dialog">
+      <button id="btn-close-cloud" class="card-close" type="button" aria-label="Закрыть окно облака" title="Закрыть (Esc)">×</button>
+
+      <header class="rewards-modal__header">
+        <h2 id="cloud-modal-title" class="rewards-modal__title">ОБЛАКО</h2>
+        <p class="cloud-modal__subtitle">Синхронизация открытых мест между телефоном и компьютером</p>
+      </header>
+
+      <div id="cloud-unconfigured" class="cloud-section" hidden>
+        <p class="cloud-text">
+          Подключение к Supabase ещё не заполнено. Вставьте <strong>Project URL</strong> и публичный
+          <strong>Publishable key</strong> в файл <code>js/supabase-config.js</code>.
+        </p>
+        <p class="cloud-text cloud-text--muted">
+          До этого весь прогресс сохраняется локально в этом браузере.
+        </p>
+      </div>
+
+      <form id="cloud-login-form" class="cloud-section" hidden>
+        <label class="cloud-label" for="cloud-email">Электронная почта</label>
+        <input id="cloud-email" class="sys-input" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <div class="cloud-actions">
+          <button id="btn-cloud-send" class="sys-btn sys-btn--wide" type="submit">ОТПРАВИТЬ КОД</button>
+        </div>
+        <p class="cloud-text cloud-text--muted">
+          На почту придёт одноразовый код для входа (без пароля). При входе локальные и облачные места объединятся.
+        </p>
+      </form>
+
+      <form id="cloud-otp-form" class="cloud-section" hidden>
+        <p class="cloud-text">Код отправлен на <strong id="cloud-otp-email">—</strong>.</p>
+        <label class="cloud-label" for="cloud-otp-input">Код из письма</label>
+        <input id="cloud-otp-input" class="sys-input sys-input--code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" maxlength="8" required>
+        <div class="cloud-actions cloud-actions--split">
+          <button id="btn-cloud-verify" class="sys-btn" type="submit">ВОЙТИ</button>
+          <button id="btn-cloud-change-email" class="sys-btn" type="button">ДРУГАЯ ПОЧТА</button>
+        </div>
+      </form>
+
+      <div id="cloud-account" class="cloud-section" hidden>
+        <div class="cloud-kv">
+          <span class="cloud-kv__label">Аккаунт:</span>
+          <span id="cloud-account-email" class="cloud-kv__value">—</span>
+        </div>
+        <div class="cloud-kv">
+          <span class="cloud-kv__label">Статус:</span>
+          <span id="cloud-sync-status" class="cloud-kv__value">—</span>
+        </div>
+        <div class="cloud-kv">
+          <span class="cloud-kv__label">В облаке:</span>
+          <span id="cloud-remote-count" class="cloud-kv__value">—</span>
+        </div>
+        <div class="cloud-actions cloud-actions--split">
+          <button id="btn-cloud-sync-now" class="sys-btn" type="button">ОБНОВИТЬ</button>
+          <button id="btn-cloud-logout" class="sys-btn" type="button">ВЫЙТИ</button>
+        </div>
+      </div>
+
+      <p id="cloud-message" class="cloud-message" role="status" aria-live="polite" hidden></p>
+    </div>
+  </div>
+
   <!-- Скрипты библиотек через CDN -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 
   <!-- Модули приложения (строгий порядок загрузки) -->
   <script src="js/sound.js"></script>
   <script src="js/map.js"></script>
   <script src="js/achievements.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/cloud.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
