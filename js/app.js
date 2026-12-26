@@ -107,31 +107,16 @@
     dom.filterShowRail = document.getElementById('filter-show-rail');
     dom.filterShowPorts = document.getElementById('filter-show-ports');
     dom.btnSound = document.getElementById('btn-sound');
-    dom.btnCloud = document.getElementById('btn-cloud');
-    dom.cloudModal = document.getElementById('cloud-modal');
-    dom.cloudModalBackdrop = document.getElementById('cloud-modal-backdrop');
-    dom.btnCloseCloud = document.getElementById('btn-close-cloud');
-    dom.cloudUnconfigured = document.getElementById('cloud-unconfigured');
-    dom.cloudLoginForm = document.getElementById('cloud-login-form');
-    dom.cloudEmail = document.getElementById('cloud-email');
-    dom.btnCloudSend = document.getElementById('btn-cloud-send');
-    dom.cloudOtpForm = document.getElementById('cloud-otp-form');
-    dom.cloudOtpEmail = document.getElementById('cloud-otp-email');
-    dom.cloudOtpInput = document.getElementById('cloud-otp-input');
-    dom.btnCloudVerify = document.getElementById('btn-cloud-verify');
-    dom.btnCloudChangeEmail = document.getElementById('btn-cloud-change-email');
-    dom.cloudAccount = document.getElementById('cloud-account');
-    dom.cloudAccountEmail = document.getElementById('cloud-account-email');
-    dom.cloudSyncStatus = document.getElementById('cloud-sync-status');
-    dom.cloudRemoteCount = document.getElementById('cloud-remote-count');
-    dom.btnCloudSyncNow = document.getElementById('btn-cloud-sync-now');
-    dom.btnCloudLogout = document.getElementById('btn-cloud-logout');
-    dom.btnCloudShare = document.getElementById('btn-cloud-share');
-    dom.cloudSharePanel = document.getElementById('cloud-share-panel');
-    dom.cloudShareUrl = document.getElementById('cloud-share-url');
-    dom.btnCloudCopy = document.getElementById('btn-cloud-copy');
-    dom.cloudQrBox = document.getElementById('cloud-qr-box');
-    dom.cloudMessage = document.getElementById('cloud-message');
+    dom.btnShare = document.getElementById('btn-share');
+    dom.shareModal = document.getElementById('share-modal');
+    dom.shareModalBackdrop = document.getElementById('share-modal-backdrop');
+    dom.btnCloseShare = document.getElementById('btn-close-share');
+    dom.shareEmpty = document.getElementById('share-empty');
+    dom.sharePanel = document.getElementById('share-panel');
+    dom.shareUrl = document.getElementById('share-url');
+    dom.btnShareCopy = document.getElementById('btn-share-copy');
+    dom.shareQrBox = document.getElementById('share-qr-box');
+    dom.shareMessage = document.getElementById('share-message');
     dom.banner = document.getElementById('discovery-banner');
     dom.placeCard = document.getElementById('place-card');
     dom.btnCloseCard = document.getElementById('btn-close-card');
@@ -173,139 +158,52 @@
     }
   }
 
-  var cloudStep = 'email'; // email | otp
-  var cloudPendingEmail = '';
-
-  function setCloudMessage(text, isError) {
-    if (!dom.cloudMessage) return;
+  function setShareMessage(text) {
+    if (!dom.shareMessage) return;
     if (!text) {
-      dom.cloudMessage.hidden = true;
-      dom.cloudMessage.textContent = '';
-      dom.cloudMessage.classList.remove('is-error');
+      dom.shareMessage.hidden = true;
+      dom.shareMessage.textContent = '';
       return;
     }
-    dom.cloudMessage.textContent = text;
-    dom.cloudMessage.classList.toggle('is-error', Boolean(isError));
-    dom.cloudMessage.hidden = false;
+    dom.shareMessage.textContent = text;
+    dom.shareMessage.hidden = false;
   }
 
-  function renderCloudUI(cloudState) {
-    var st = cloudState || (window.CloudSync ? window.CloudSync.getState() : null);
-    if (!st) return;
-
-    if (dom.btnCloud) {
-      var isSignedIn = Boolean(st.user);
-      dom.btnCloud.classList.toggle('is-cloud-synced', isSignedIn && st.status === 'synced');
-      if (isSignedIn) {
-        dom.btnCloud.textContent = st.status === 'syncing' ? 'СИНХР...' : 'ОБЛАКО ✓';
-        dom.btnCloud.title = 'Облако: ' + st.email + (st.message ? ' — ' + st.message : '');
-      } else {
-        dom.btnCloud.textContent = 'ОБЛАКО';
-        dom.btnCloud.title = st.configured
-          ? 'Войти для синхронизации прогресса'
-          : 'Облачное сохранение не настроено';
-      }
-    }
-
-    if (!dom.cloudModal) return;
-
-    if (!st.configured) {
-      dom.cloudUnconfigured.hidden = false;
-      dom.cloudLoginForm.hidden = true;
-      dom.cloudOtpForm.hidden = true;
-      dom.cloudAccount.hidden = true;
-      setCloudMessage('', false);
-      return;
-    }
-
-    if (st.status === 'offline-sdk') {
-      dom.cloudUnconfigured.hidden = true;
-      dom.cloudLoginForm.hidden = true;
-      dom.cloudOtpForm.hidden = true;
-      dom.cloudAccount.hidden = true;
-      setCloudMessage(st.message || 'Нет подключения к Supabase.', true);
-      return;
-    }
-
-    dom.cloudUnconfigured.hidden = true;
-
-    if (st.user) {
-      dom.cloudLoginForm.hidden = true;
-      dom.cloudOtpForm.hidden = true;
-      dom.cloudAccount.hidden = false;
-      dom.cloudAccountEmail.textContent = st.email || '—';
-
-      var statusText = 'Ожидание';
-      if (st.status === 'syncing') statusText = 'Синхронизация...';
-      else if (st.status === 'synced') statusText = st.message || 'Синхронизировано';
-      else if (st.status === 'error') statusText = 'Ошибка синхронизации';
-      dom.cloudSyncStatus.textContent = statusText;
-
-      dom.cloudRemoteCount.textContent = st.lastRemoteCount !== null
-        ? st.lastRemoteCount + ' / ' + state.places.length
-        : '—';
-
-      if (st.status === 'error' && st.message) {
-        setCloudMessage(st.message, true);
-      } else if (st.status === 'synced' && st.message && st.message !== 'Синхронизировано') {
-        setCloudMessage(st.message, false);
-      } else {
-        setCloudMessage('', false);
-      }
-    } else {
-      dom.cloudAccount.hidden = true;
-      if (cloudStep === 'otp') {
-        dom.cloudLoginForm.hidden = true;
-        dom.cloudOtpForm.hidden = false;
-        dom.cloudOtpEmail.textContent = cloudPendingEmail;
-      } else {
-        dom.cloudLoginForm.hidden = false;
-        dom.cloudOtpForm.hidden = true;
-      }
-    }
-  }
-
-  function openCloudModal() {
-    if (!dom.cloudModal) return;
+  function openShareModal() {
+    if (!dom.shareModal || !window.ProgressShare) return;
     closeMobileHud();
-    if (window.CloudSync && window.CloudSync.ensureClient) {
-      window.CloudSync.ensureClient();
+    setShareMessage('');
+
+    if (state.discoveredIds.size === 0) {
+      dom.shareEmpty.hidden = false;
+      dom.sharePanel.hidden = true;
+    } else {
+      dom.shareEmpty.hidden = true;
+      dom.sharePanel.hidden = false;
+      var url = window.ProgressShare.buildShareUrl(state.places, state.discoveredIds);
+      dom.shareUrl.value = url;
+      var qrRes = window.ProgressShare.renderQrInto(dom.shareQrBox, url);
+      if (!qrRes.ok) {
+        dom.shareQrBox.textContent = qrRes.error || 'QR недоступен';
+      }
     }
-    if (!window.CloudSync || !window.CloudSync.getState().user) {
-      setCloudMessage('', false);
-    }
-    if (dom.cloudSharePanel && !dom.cloudSharePanel.hidden) {
-      refreshShareLinkAndQr();
-    }
-    renderCloudUI();
-    dom.cloudModal.hidden = false;
-    dom.cloudModal.setAttribute('aria-hidden', 'false');
+
+    dom.shareModal.hidden = false;
+    dom.shareModal.setAttribute('aria-hidden', 'false');
   }
 
-  function refreshShareLinkAndQr() {
-    if (!window.CloudSync || !dom.cloudSharePanel || !dom.cloudShareUrl || !dom.cloudQrBox) return;
-    if (state.discoveredIds.size === 0) {
-      dom.cloudSharePanel.hidden = true;
-      setCloudMessage('Сначала отметьте хотя бы одно место, чтобы создать ссылку и QR-код.', false);
-      return;
-    }
-    var url = window.CloudSync.buildShareUrl(state.places, state.discoveredIds);
-    dom.cloudShareUrl.value = url;
-    dom.cloudSharePanel.hidden = false;
-    dom.cloudQrBox.textContent = 'Генерируем QR...';
-    window.CloudSync.renderQrInto(dom.cloudQrBox, url).then(function (res) {
-      if (!res.ok) {
-        dom.cloudQrBox.textContent = res.error || 'QR недоступен';
-      }
-    });
+  function closeShareModal() {
+    if (!dom.shareModal) return;
+    dom.shareModal.hidden = true;
+    dom.shareModal.setAttribute('aria-hidden', 'true');
   }
 
   function importShareHashIfPresent() {
-    if (!window.CloudSync || !window.CloudSync.parseShareHash) return;
-    var incomingIds = window.CloudSync.parseShareHash(state.places);
+    if (!window.ProgressShare || !window.ProgressShare.parseShareHash) return;
+    var incomingIds = window.ProgressShare.parseShareHash(state.places);
     if (!incomingIds) return;
 
-    window.CloudSync.clearShareHash();
+    window.ProgressShare.clearShareHash();
     var added = 0;
     incomingIds.forEach(function (id) {
       if (!state.discoveredIds.has(id)) {
@@ -316,20 +214,11 @@
 
     if (added > 0) {
       saveDiscoveredIds();
-      if (window.CloudSync.schedulePush) {
-        window.CloudSync.schedulePush(state.discoveredIds);
-      }
       refreshView({ announceRewards: false });
       showBanner('ИЗ ССЫЛКИ ДОБАВЛЕНО: +' + added, 3000);
     } else {
       showBanner('ВСЕ МЕСТА ИЗ ССЫЛКИ УЖЕ ОТКРЫТЫ', 2600);
     }
-  }
-
-  function closeCloudModal() {
-    if (!dom.cloudModal) return;
-    dom.cloudModal.hidden = true;
-    dom.cloudModal.setAttribute('aria-hidden', 'true');
   }
 
   function saveDiscoveredIds() {
@@ -1017,9 +906,6 @@
     }
 
     saveDiscoveredIds();
-    if (window.CloudSync) {
-      window.CloudSync.schedulePush(state.discoveredIds);
-    }
     refreshView({ announceRewards: !wasDiscovered });
   }
 
@@ -1050,112 +936,33 @@
     if (dom.btnRewards) {
       dom.btnRewards.addEventListener('click', openRewardsModal);
     }
-    if (dom.btnCloud) {
-      dom.btnCloud.addEventListener('click', openCloudModal);
+    if (dom.btnShare) {
+      dom.btnShare.addEventListener('click', openShareModal);
     }
-    if (dom.btnCloseCloud) {
-      dom.btnCloseCloud.addEventListener('click', closeCloudModal);
+    if (dom.btnCloseShare) {
+      dom.btnCloseShare.addEventListener('click', closeShareModal);
     }
-    if (dom.cloudModalBackdrop) {
-      dom.cloudModalBackdrop.addEventListener('click', closeCloudModal);
+    if (dom.shareModalBackdrop) {
+      dom.shareModalBackdrop.addEventListener('click', closeShareModal);
     }
-    if (dom.cloudLoginForm) {
-      dom.cloudLoginForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        if (!window.CloudSync) return;
-        var email = String(dom.cloudEmail.value || '').trim();
-        dom.btnCloudSend.disabled = true;
-        setCloudMessage('Отправляем код...', false);
-        window.CloudSync.sendOtp(email).then(function (res) {
-          dom.btnCloudSend.disabled = false;
-          if (!res.ok) {
-            setCloudMessage(res.error || 'Не удалось отправить код.', true);
-            return;
-          }
-          cloudPendingEmail = email;
-          cloudStep = 'otp';
-          dom.cloudOtpInput.value = '';
-          renderCloudUI();
-          setCloudMessage('Проверьте почту и введите код.', false);
-          dom.cloudOtpInput.focus();
-        });
-      });
-    }
-    if (dom.cloudOtpForm) {
-      dom.cloudOtpForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        if (!window.CloudSync) return;
-        var code = String(dom.cloudOtpInput.value || '').trim();
-        dom.btnCloudVerify.disabled = true;
-        setCloudMessage('Проверяем код...', false);
-        window.CloudSync.verifyOtp(cloudPendingEmail, code).then(function (res) {
-          dom.btnCloudVerify.disabled = false;
-          if (!res.ok) {
-            setCloudMessage(res.error || 'Не удалось подтвердить код.', true);
-            return;
-          }
-          cloudStep = 'email';
-          setCloudMessage('', false);
-          renderCloudUI();
-        });
-      });
-    }
-    if (dom.btnCloudChangeEmail) {
-      dom.btnCloudChangeEmail.addEventListener('click', function () {
-        cloudStep = 'email';
-        setCloudMessage('', false);
-        renderCloudUI();
-      });
-    }
-    if (dom.btnCloudSyncNow) {
-      dom.btnCloudSyncNow.addEventListener('click', function () {
-        if (window.CloudSync) {
-          window.CloudSync.pullAndMerge();
-        }
-      });
-    }
-    if (dom.btnCloudLogout) {
-      dom.btnCloudLogout.addEventListener('click', function () {
-        if (window.CloudSync) {
-          cloudStep = 'email';
-          setCloudMessage('', false);
-          window.CloudSync.signOut();
-        }
-      });
-    }
-    if (dom.btnCloudShare) {
-      dom.btnCloudShare.addEventListener('click', function () {
-        if (!dom.cloudSharePanel) return;
-        if (!dom.cloudSharePanel.hidden) {
-          dom.cloudSharePanel.hidden = true;
-          dom.btnCloudShare.textContent = 'ПОКАЗАТЬ ССЫЛКУ И QR';
-          return;
-        }
-        setCloudMessage('', false);
-        refreshShareLinkAndQr();
-        if (!dom.cloudSharePanel.hidden) {
-          dom.btnCloudShare.textContent = 'СКРЫТЬ ССЫЛКУ И QR';
-        }
-      });
-    }
-    if (dom.btnCloudCopy) {
-      dom.btnCloudCopy.addEventListener('click', function () {
-        if (!dom.cloudShareUrl || !dom.cloudShareUrl.value) return;
-        var val = dom.cloudShareUrl.value;
+    if (dom.btnShareCopy) {
+      dom.btnShareCopy.addEventListener('click', function () {
+        if (!dom.shareUrl || !dom.shareUrl.value) return;
+        var val = dom.shareUrl.value;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(val)
             .then(function () {
-              setCloudMessage('Ссылка скопирована.', false);
+              setShareMessage('Ссылка скопирована.');
             })
             .catch(function () {
-              dom.cloudShareUrl.select();
+              dom.shareUrl.select();
               document.execCommand('copy');
-              setCloudMessage('Ссылка скопирована.', false);
+              setShareMessage('Ссылка скопирована.');
             });
         } else {
-          dom.cloudShareUrl.select();
+          dom.shareUrl.select();
           document.execCommand('copy');
-          setCloudMessage('Ссылка скопирована.', false);
+          setShareMessage('Ссылка скопирована.');
         }
       });
     }
@@ -1248,8 +1055,8 @@
 
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
-        if (dom.cloudModal && !dom.cloudModal.hidden) {
-          closeCloudModal();
+        if (dom.shareModal && !dom.shareModal.hidden) {
+          closeShareModal();
         } else if (dom.rewardsModal && !dom.rewardsModal.hidden) {
           closeRewardsModal();
         } else if (state.activePlaceId) {
@@ -1375,23 +1182,6 @@
         window.SpbMap.resetView();
 
         importShareHashIfPresent();
-
-        if (window.CloudSync) {
-          window.CloudSync.init({
-            getLocalIds: function () {
-              return state.discoveredIds;
-            },
-            onRemoteMerge: function (mergedIds) {
-              state.discoveredIds = new Set(mergedIds);
-              saveDiscoveredIds();
-              refreshView({ announceRewards: false });
-              showBanner('ПРОГРЕСС ОБЪЕДИНЁН С ОБЛАКОМ', 2400);
-            },
-            onStateChange: function (cloudState) {
-              renderCloudUI(cloudState);
-            }
-          });
-        }
       })
       .catch(function (error) {
         console.error('Ошибка инициализации карты:', error);

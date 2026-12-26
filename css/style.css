@@ -480,17 +480,6 @@ path.leaflet-interactive:focus {
   flex-shrink: 0;
 }
 
-.sys-btn.is-cloud-synced {
-  border-top-color: #E5C98B;
-  border-left-color: #E5C98B;
-  background-color: #C9A45C;
-  color: #000000;
-}
-
-.sys-btn.is-cloud-synced:hover {
-  background-color: #D4B26C;
-}
-
 .hud-feedback__link {
   display: inline-block;
   color: var(--text-muted);
@@ -1584,37 +1573,29 @@ path.leaflet-interactive:focus {
   font-size: 13px;
 }
 
-/* ---------- Модальное окно «ОБЛАКО» ---------- */
+/* ---------- Модальное окно «ПЕРЕНОС ПРОГРЕССА» ---------- */
 
-.cloud-modal__dialog {
-  width: min(400px, 100%);
+.share-modal__dialog {
+  width: min(390px, 100%);
 }
 
-.cloud-modal__subtitle {
+.share-modal__subtitle {
   margin: 0;
   font-size: 12px;
   color: var(--text-muted);
   line-height: 1.35;
 }
 
-.cloud-section {
+.share-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   padding-top: 10px;
   border-top: 1px solid #3E3323;
 }
 
-.cloud-section[hidden] {
+.share-section[hidden] {
   display: none;
-}
-
-.cloud-label {
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent-gold);
 }
 
 .sys-input {
@@ -1633,107 +1614,20 @@ path.leaflet-interactive:focus {
   border-color: var(--accent-gold);
 }
 
-.sys-input--code {
-  letter-spacing: 0.25em;
-  font-weight: 700;
-  text-align: center;
-}
-
-.cloud-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--text-main);
-}
-
-.cloud-text--muted {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.cloud-text code {
-  color: var(--accent-gold);
-  font-family: var(--font-body);
-  font-weight: 700;
-}
-
-.cloud-kv {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 13px;
-}
-
-.cloud-kv__label {
-  color: var(--text-muted);
-}
-
-.cloud-kv__value {
-  color: var(--text-main);
-  font-weight: 700;
-  text-align: right;
-  word-break: break-all;
-}
-
-.cloud-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 2px;
-}
-
-.cloud-actions--split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.cloud-message {
-  margin: 10px 0 0;
-  padding: 7px 9px;
-  border: 1px solid var(--panel-border);
-  background-color: #1B1813;
-  color: var(--accent-gold);
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.cloud-message.is-error {
-  border-color: #A14A3B;
-  color: #E2A295;
-}
-
-.cloud-message[hidden] {
-  display: none;
-}
-
-.cloud-share {
-  margin-top: 10px;
-}
-
-.cloud-share__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cloud-share__panel[hidden] {
-  display: none;
-}
-
-.cloud-share__row {
+.share-row {
   display: flex;
   gap: 6px;
 }
 
-.cloud-share__input {
+.share-input {
   min-width: 0;
   flex: 1 1 auto;
   font-size: 12px;
 }
 
-.cloud-qr-box {
-  width: 176px;
-  height: 176px;
+.share-qr-box {
+  width: 184px;
+  height: 184px;
   margin: 0 auto;
   padding: 6px;
   background-color: #F4F4F4;
@@ -1747,10 +1641,36 @@ path.leaflet-interactive:focus {
   text-align: center;
 }
 
-.cloud-qr-box svg {
+.share-qr-box svg {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.share-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-main);
+}
+
+.share-text--muted {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.share-message {
+  margin: 10px 0 0;
+  padding: 7px 9px;
+  border: 1px solid var(--panel-border);
+  background-color: #1B1813;
+  color: var(--accent-gold);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.share-message[hidden] {
+  display: none;
 }
 
 /* Плоский тёмный тултип для районов и маркеров */
