@@ -263,6 +263,9 @@
   function openCloudModal() {
     if (!dom.cloudModal) return;
     closeMobileHud();
+    if (window.CloudSync && window.CloudSync.ensureClient) {
+      window.CloudSync.ensureClient();
+    }
     if (!window.CloudSync || !window.CloudSync.getState().user) {
       setCloudMessage('', false);
     }

@@ -254,10 +254,9 @@
     </div>
   </div>
 
-  <!-- Скрипты библиотек через CDN -->
+  <!-- Скрипты библиотек через CDN (Supabase загружается лениво в js/cloud.js, не блокируя карту) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 
   <!-- Модули приложения (строгий порядок загрузки) -->
   <script src="js/sound.js"></script>

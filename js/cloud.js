@@ -9,10 +9,12 @@
 
   var TABLE_NAME = 'user_progress';
   var PUSH_DEBOUNCE_MS = 600;
+  var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';
 
   var client = null;
+  var sdkPromise = null;
   var currentUser = null;
-  var syncStatus = 'unconfigured'; // unconfigured | offline-sdk | signed-out | syncing | synced | error
+  var syncStatus = 'unconfigured'; // unconfigured | offline-sdk | signed-out | loading | syncing | synced | error
   var syncMessage = '';
   var lastSyncedAt = null;
   var lastRemoteCount = null;
@@ -212,8 +214,9 @@
   }
 
   async function sendOtp(email) {
-    if (!client) {
-      return { ok: false, error: 'Облако не настроено.' };
+    var ready = await ensureClient();
+    if (!ready || !client) {
+      return { ok: false, error: 'Не удалось подключиться к Supabase.' };
     }
     var cleanEmail = String(email || '').trim().toLowerCase();
     if (!cleanEmail || cleanEmail.indexOf('@') === -1) {
@@ -239,8 +242,9 @@
   }
 
   async function verifyOtp(email, token) {
-    if (!client) {
-      return { ok: false, error: 'Облако не настроено.' };
+    var ready = await ensureClient();
+    if (!ready || !client) {
+      return { ok: false, error: 'Не удалось подключиться к Supabase.' };
     }
     var cleanEmail = String(email || '').trim().toLowerCase();
     var cleanToken = String(token || '').replace(/\s+/g, '');
@@ -289,19 +293,63 @@
     setStatus('signed-out', '');
   }
 
-  function init(options) {
-    callbacks = Object.assign(callbacks, options || {});
+  function hasStoredSession() {
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var key = localStorage.key(i);
+        if (key && /^sb-.*-auth-token$/.test(key)) {
+          return true;
+        }
+      }
+    } catch (err) {
+      return false;
+    }
+    return false;
+  }
 
+  function hasAuthUrlParams() {
+    var search = window.location.search || '';
+    var hash = window.location.hash || '';
+    return /access_token=|code=|token_hash=|type=magiclink|type=email/.test(search + hash);
+  }
+
+  function loadSdk() {
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      return Promise.resolve(true);
+    }
+    if (sdkPromise) {
+      return sdkPromise;
+    }
+    sdkPromise = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = SDK_URL;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.onload = function () {
+        resolve(Boolean(window.supabase && typeof window.supabase.createClient === 'function'));
+      };
+      script.onerror = function () {
+        sdkPromise = null;
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    });
+    return sdkPromise;
+  }
+
+  async function ensureClient() {
+    if (client) {
+      return true;
+    }
     if (!isConfigured()) {
       setStatus('unconfigured', '');
-      return;
+      return false;
     }
-
-    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    var loaded = await loadSdk();
+    if (!loaded) {
       setStatus('offline-sdk', 'Не удалось загрузить библиотеку Supabase.');
-      return;
+      return false;
     }
-
     var cfg = readConfig();
     client = window.supabase.createClient(cfg.url, cfg.key, {
       auth: {
@@ -310,20 +358,6 @@
         detectSessionInUrl: true
       }
     });
-
-    setStatus('signed-out', '');
-
-    client.auth.getSession()
-      .then(function (res) {
-        var session = res && res.data && res.data.session;
-        if (session && session.user) {
-          currentUser = session.user;
-          pullAndMerge();
-        }
-      })
-      .catch(function () {
-        setStatus('signed-out', '');
-      });
 
     client.auth.onAuthStateChange(function (event, session) {
       var nextUser = session && session.user ? session.user : null;
@@ -336,7 +370,6 @@
         lastRemoteCount = null;
         setStatus('signed-out', '');
       } else if (nextId && nextId !== prevId) {
-        // Не вызываем лишний await внутри колбэка auth
         setTimeout(function () {
           pullAndMerge();
         }, 0);
@@ -344,10 +377,45 @@
         notify();
       }
     });
+
+    try {
+      var res = await client.auth.getSession();
+      var session = res && res.data && res.data.session;
+      if (session && session.user) {
+        currentUser = session.user;
+        pullAndMerge();
+      } else {
+        setStatus('signed-out', '');
+      }
+    } catch (err) {
+      setStatus('signed-out', '');
+    }
+
+    return true;
+  }
+
+  function init(options) {
+    callbacks = Object.assign(callbacks, options || {});
+
+    if (!isConfigured()) {
+      setStatus('unconfigured', '');
+      return;
+    }
+
+    setStatus('signed-out', '');
+
+    // Грузим SDK в фоне только если пользователь уже входил или вернулся по ссылке из письма.
+    // Для остальных посетителей карта открывается мгновенно без запросов к jsDelivr.
+    if (hasStoredSession() || hasAuthUrlParams()) {
+      setTimeout(function () {
+        ensureClient();
+      }, 0);
+    }
   }
 
   window.CloudSync = {
     init: init,
+    ensureClient: ensureClient,
     getState: getState,
     isConfigured: isConfigured,
     sendOtp: sendOtp,
