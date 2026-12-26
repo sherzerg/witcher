@@ -14,7 +14,7 @@
   --sys-light: #FFFFFF;
   --sys-dark: #404040;
   --sys-text: #000000;
-  --font-display: 'Cormorant SC', Georgia, serif;
+  --font-display: 'PT Sans', Arial, sans-serif;
   --font-body: 'PT Sans', Arial, sans-serif;
 }
 
@@ -134,11 +134,12 @@ path.leaflet-interactive:focus {
   transform: translate(-50%, -140%);
   opacity: 0;
   pointer-events: none;
-  padding: 10px 26px;
+  padding: 10px 24px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--accent-gold);
   white-space: nowrap;
   z-index: 900;
@@ -174,6 +175,22 @@ path.leaflet-interactive:focus {
   flex-direction: column;
 }
 
+.hud-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.hud-filters-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.hud-close-mobile {
+  display: none;
+}
+
 .hud-section--districts {
   min-height: 0;
   flex: 1 1 auto;
@@ -181,11 +198,12 @@ path.leaflet-interactive:focus {
 
 .hud-progress-title {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--accent-gold);
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
 
 .progress-bar {
@@ -254,9 +272,10 @@ path.leaflet-interactive:focus {
 .hud-heading {
   margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--accent-gold);
 }
 
@@ -445,17 +464,12 @@ path.leaflet-interactive:focus {
 
 .hud-footer {
   margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #3E3323;
   display: flex;
-  align-items: stretch;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.hud-feedback {
-  margin-top: 7px;
-  padding-top: 6px;
-  border-top: 1px solid #2D261C;
-  text-align: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -464,6 +478,8 @@ path.leaflet-interactive:focus {
   color: var(--text-muted);
   font-size: 11px;
   text-decoration: none;
+  text-align: right;
+  line-height: 1.25;
 }
 
 .hud-feedback__link:hover,
@@ -471,105 +487,6 @@ path.leaflet-interactive:focus {
   color: var(--accent-gold);
   text-decoration: underline;
   outline: none;
-}
-
-/* Ползунок выбора масштаба при открытии района */
-.zoom-control {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid #2D261C;
-}
-
-.zoom-control--compact {
-  margin-top: 5px;
-  padding-top: 5px;
-  border-top: 1px solid #2D261C;
-}
-
-.zoom-control__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 3px;
-}
-
-.zoom-control__label {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--accent-gold);
-}
-
-.zoom-control__value {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-main);
-  font-variant-numeric: tabular-nums;
-}
-
-.sys-range {
-  width: 100%;
-  height: 18px;
-  margin: 0;
-  background: transparent;
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-}
-
-.sys-range:focus-visible {
-  outline: 1px solid var(--accent-gold);
-  outline-offset: 2px;
-}
-
-.sys-range::-webkit-slider-runnable-track {
-  width: 100%;
-  height: 6px;
-  background-color: #1F1C17;
-  border: 1px solid var(--panel-border);
-  border-radius: 0;
-}
-
-.sys-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 18px;
-  margin-top: -7px;
-  background-color: var(--sys-bg);
-  border-top: 1px solid var(--sys-light);
-  border-left: 1px solid var(--sys-light);
-  border-right: 1px solid var(--sys-dark);
-  border-bottom: 1px solid var(--sys-dark);
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.sys-range::-webkit-slider-thumb:hover {
-  background-color: #CBCBCB;
-}
-
-.sys-range::-moz-range-track {
-  width: 100%;
-  height: 6px;
-  background-color: #1F1C17;
-  border: 1px solid var(--panel-border);
-  border-radius: 0;
-}
-
-.sys-range::-moz-range-thumb {
-  width: 12px;
-  height: 18px;
-  background-color: var(--sys-bg);
-  border-top: 1px solid var(--sys-light);
-  border-left: 1px solid var(--sys-light);
-  border-right: 1px solid var(--sys-dark);
-  border-bottom: 1px solid var(--sys-dark);
-  border-radius: 0;
-  box-shadow: none;
 }
 
 /* ---------- Олдскульные системные кнопки ---------- */
@@ -750,9 +667,9 @@ path.leaflet-interactive:focus {
 .card-title {
   margin: 0 0 2px;
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--accent-gold);
@@ -1119,7 +1036,7 @@ path.leaflet-interactive:focus {
 
 .district-badge__name {
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1411,9 +1328,10 @@ path.leaflet-interactive:focus {
 .rewards-modal__title {
   margin: 0 0 4px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--accent-gold);
 }
 
@@ -1559,9 +1477,9 @@ path.leaflet-interactive:focus {
 .reward-card__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
 }
 
@@ -1680,6 +1598,8 @@ path.leaflet-interactive:focus {
 
   .hud-toggle {
     display: inline-flex;
+    padding: 5px 9px;
+    font-size: 11px;
   }
 
   .map-quick-nav {
@@ -1704,16 +1624,117 @@ path.leaflet-interactive:focus {
     padding: 6px 5px 4px 7px;
   }
 
+  .hud-close-mobile {
+    display: block;
+    top: 6px;
+    right: 6px;
+  }
+
   .hud-panel {
-    top: 48px;
-    left: 12px;
-    width: min(260px, calc(100vw - 24px));
-    max-height: calc(100vh - 64px);
+    top: 46px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 46vh;
+    padding: 8px 10px;
+    overflow-y: auto;
     display: none;
   }
 
   .hud-panel.is-mobile-open {
     display: flex;
+  }
+
+  .hud-progress-title {
+    font-size: 13px;
+    margin-bottom: 4px;
+    padding-right: 24px;
+  }
+
+  .hud-rank-row {
+    margin-top: 4px;
+  }
+
+  .hud-divider {
+    margin: 5px 0;
+  }
+
+  .hud-divider--desktop {
+    display: none;
+  }
+
+  .hud-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 10px;
+    align-items: start;
+    flex: 0 0 auto;
+  }
+
+  .hud-heading {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .district-list {
+    min-height: 110px;
+    max-height: 134px;
+    margin-bottom: 5px;
+  }
+
+  .district-item {
+    font-size: 11px;
+    padding: 2px 4px;
+    gap: 4px;
+  }
+
+  .hud-actions-row {
+    gap: 4px;
+  }
+
+  .hud-actions-row .sys-btn--compact {
+    padding: 4px 3px;
+    font-size: 10px;
+    letter-spacing: 0.01em;
+  }
+
+  .tier-filters,
+  .category-filters {
+    gap: 2px;
+  }
+
+  .checkbox-row {
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .checkbox-row--separated {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .transit-filters {
+    gap: 2px 6px;
+    margin-top: 3px;
+  }
+
+  .checkbox-row--mini {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .hud-footer {
+    margin-top: 6px;
+    padding-top: 5px;
+  }
+
+  .hud-footer .sys-btn--icon {
+    width: 28px;
+    height: 26px;
+  }
+
+  .hud-feedback__link {
+    font-size: 10px;
   }
 
   .place-card {

@@ -6,7 +6,6 @@
   'use strict';
 
   var STORAGE_KEY = 'spb_witcher_discovered';
-  var AUTO_ZOOM_THRESHOLD = 10.25;
 
   var TIERS = [
     { id: 'famous', label: 'Известные', iconKey: 'unknownFamous' },
@@ -67,7 +66,6 @@
     showMetro: true,
     showRail: true,
     showPorts: true,
-    districtZoom: null,
     markerScale: 1.2,
     activePlaceId: null,
     lastRandomPlaceId: null,
@@ -87,6 +85,8 @@
   function cacheDom() {
     dom.hud = document.getElementById('hud');
     dom.hudToggle = document.getElementById('hud-toggle');
+    dom.btnCloseHud = document.getElementById('btn-close-hud');
+    dom.map = document.getElementById('map');
     dom.progressText = document.getElementById('progress-text');
     dom.progressBar = document.getElementById('progress-bar');
     dom.progressFill = document.getElementById('progress-fill');
@@ -106,14 +106,7 @@
     dom.filterShowMetro = document.getElementById('filter-show-metro');
     dom.filterShowRail = document.getElementById('filter-show-rail');
     dom.filterShowPorts = document.getElementById('filter-show-ports');
-    dom.zoomSlider = document.getElementById('zoom-slider');
-    dom.zoomSliderValue = document.getElementById('zoom-slider-value');
-    dom.iconScaleSlider = document.getElementById('icon-scale-slider');
-    dom.iconScaleValue = document.getElementById('icon-scale-value');
     dom.btnSound = document.getElementById('btn-sound');
-    dom.btnExportProgress = document.getElementById('btn-export-progress');
-    dom.btnImportProgress = document.getElementById('btn-import-progress');
-    dom.inputImportProgress = document.getElementById('input-import-progress');
     dom.banner = document.getElementById('discovery-banner');
     dom.placeCard = document.getElementById('place-card');
     dom.btnCloseCard = document.getElementById('btn-close-card');
@@ -721,65 +714,6 @@
     showBanner('ОБНАРУЖЕНО НОВОЕ МЕСТО');
   }
 
-  function exportProgress() {
-    var payload = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      discovered: Array.from(state.discoveredIds)
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    var datePart = payload.exportedAt.slice(0, 10);
-    a.href = url;
-    a.download = 'spb-witcher-progress-' + datePart + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showBanner('ПРОГРЕСС СОХРАНЁН');
-  }
-
-  function importProgress(file) {
-    if (!file) {
-      return;
-    }
-    var reader = new FileReader();
-    reader.onload = function () {
-      try {
-        var parsed = JSON.parse(String(reader.result || ''));
-        var ids = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.discovered) ? parsed.discovered : null);
-        if (!ids) {
-          throw new Error('Неверный формат файла');
-        }
-        var validIds = new Set(state.places.map(function (p) { return p.id; }));
-        var added = 0;
-        ids.forEach(function (id) {
-          if (typeof id === 'string' && validIds.has(id) && !state.discoveredIds.has(id)) {
-            state.discoveredIds.add(id);
-            added += 1;
-          }
-        });
-        saveDiscoveredIds();
-        refreshView();
-        showBanner('ИМПОРТИРОВАНО: +' + added);
-      } catch (err) {
-        showBanner('ОШИБКА ФАЙЛА ПРОГРЕССА');
-      } finally {
-        if (dom.inputImportProgress) {
-          dom.inputImportProgress.value = '';
-        }
-      }
-    };
-    reader.onerror = function () {
-      showBanner('ОШИБКА ФАЙЛА ПРОГРЕССА');
-      if (dom.inputImportProgress) {
-        dom.inputImportProgress.value = '';
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-  }
-
   function pickRandomUndiscoveredPlace() {
     var candidates = getFilteredPlaces().filter(function (place) {
       return !state.discoveredIds.has(place.id);
@@ -963,18 +897,6 @@
     if (dom.btnRandomPlace) {
       dom.btnRandomPlace.addEventListener('click', pickRandomUndiscoveredPlace);
     }
-    if (dom.btnExportProgress) {
-      dom.btnExportProgress.addEventListener('click', exportProgress);
-    }
-    if (dom.btnImportProgress && dom.inputImportProgress) {
-      dom.btnImportProgress.addEventListener('click', function () {
-        dom.inputImportProgress.click();
-      });
-      dom.inputImportProgress.addEventListener('change', function () {
-        var file = dom.inputImportProgress.files && dom.inputImportProgress.files[0];
-        importProgress(file);
-      });
-    }
 
     dom.filterHideDiscovered.addEventListener('change', function () {
       state.hideDiscovered = dom.filterHideDiscovered.checked;
@@ -1000,35 +922,6 @@
       });
     }
 
-    if (dom.zoomSlider && dom.zoomSliderValue) {
-      dom.zoomSlider.addEventListener('input', function () {
-        var val = parseFloat(dom.zoomSlider.value);
-        if (!Number.isFinite(val) || val <= AUTO_ZOOM_THRESHOLD) {
-          state.districtZoom = null;
-          dom.zoomSliderValue.textContent = 'АВТО';
-        } else {
-          state.districtZoom = val;
-          dom.zoomSliderValue.textContent = Number.isInteger(val) ? val.toFixed(1) : String(val);
-        }
-        var districtPlaces = state.selectedDistrictId
-          ? state.places.filter(function (place) { return place.district === state.selectedDistrictId; })
-          : [];
-        window.SpbMap.setPreferredDistrictZoom(state.districtZoom, districtPlaces);
-      });
-    }
-
-    if (dom.iconScaleSlider && dom.iconScaleValue) {
-      dom.iconScaleSlider.addEventListener('input', function () {
-        var val = parseFloat(dom.iconScaleSlider.value);
-        if (!Number.isFinite(val)) {
-          val = 1.2;
-        }
-        state.markerScale = val;
-        dom.iconScaleValue.textContent = Math.round(val * 100) + '%';
-        window.SpbMap.setMarkerScale(val);
-      });
-    }
-
     dom.btnSound.addEventListener('click', function () {
       var enabled = window.SoundFX.toggle();
       updateSoundButton();
@@ -1045,12 +938,26 @@
       dom.hudToggle.setAttribute('aria-expanded', String(isOpen));
     });
 
+    if (dom.btnCloseHud) {
+      dom.btnCloseHud.addEventListener('click', closeMobileHud);
+    }
+
+    if (dom.map) {
+      dom.map.addEventListener('click', function () {
+        if (dom.hud.classList.contains('is-mobile-open')) {
+          closeMobileHud();
+        }
+      });
+    }
+
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
         if (dom.rewardsModal && !dom.rewardsModal.hidden) {
           closeRewardsModal();
         } else if (state.activePlaceId) {
           closePlaceCard();
+        } else if (dom.hud.classList.contains('is-mobile-open')) {
+          closeMobileHud();
         }
       }
     });

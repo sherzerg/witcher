@@ -11,7 +11,7 @@
   <!-- Шрифты Google Fonts с поддержкой кириллицы -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600;700&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- Leaflet и Leaflet.markercluster через CDN -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -44,6 +44,8 @@
 
   <!-- Левая панель управления (HUD) -->
   <aside id="hud" class="hud-panel" aria-label="Прогресс и фильтры">
+    <button id="btn-close-hud" class="card-close hud-close-mobile" type="button" aria-label="Закрыть меню" title="Закрыть">×</button>
+
     <!-- Общий прогресс по городу -->
     <section class="hud-section">
       <div class="hud-progress-title">
@@ -63,96 +65,61 @@
 
     <div class="hud-divider"></div>
 
-    <!-- Список 18 районов СПб -->
-    <section class="hud-section hud-section--districts">
-      <h2 class="hud-heading">РАЙОНЫ</h2>
-      <ul id="district-list" class="district-list" aria-label="Список районов Санкт-Петербурга"></ul>
-      <div class="hud-actions-row">
-        <button id="btn-all-city" class="sys-btn sys-btn--compact" type="button">ВЕСЬ ГОРОД</button>
-        <button id="btn-random-place" class="sys-btn sys-btn--compact" type="button" title="Выбрать случайное неоткрытое место">КУДА ПОЙТИ?</button>
-      </div>
-    </section>
-
-    <div class="hud-divider"></div>
-
-    <!-- Фильтры по типам знаков вопроса -->
-    <section class="hud-section">
-      <h2 class="hud-heading">ЗНАКИ ?</h2>
-      <div id="tier-filters" class="tier-filters"></div>
-    </section>
-
-    <div class="hud-divider"></div>
-
-    <!-- Фильтры по категориям и статусу -->
-    <section class="hud-section">
-      <h2 class="hud-heading">КАТЕГОРИИ</h2>
-      <div id="category-filters" class="category-filters"></div>
-
-      <label class="checkbox-row checkbox-row--separated">
-        <input type="checkbox" id="filter-hide-discovered" class="sys-checkbox">
-        <span class="checkbox-label">Скрыть открытые</span>
-      </label>
-
-      <div class="transit-filters" aria-label="Слои транспорта">
-        <label class="checkbox-row checkbox-row--mini">
-          <input type="checkbox" id="filter-show-metro" class="sys-checkbox" checked>
-          <span class="checkbox-label">Метро</span>
-        </label>
-        <label class="checkbox-row checkbox-row--mini">
-          <input type="checkbox" id="filter-show-rail" class="sys-checkbox" checked>
-          <span class="checkbox-label">Электрички</span>
-        </label>
-        <label class="checkbox-row checkbox-row--mini">
-          <input type="checkbox" id="filter-show-ports" class="sys-checkbox" checked>
-          <span class="checkbox-label">Причалы</span>
-        </label>
-      </div>
-
-      <div class="zoom-control">
-        <div class="zoom-control__header">
-          <label for="zoom-slider" class="zoom-control__label">МАСШТАБ РАЙОНА</label>
-          <span id="zoom-slider-value" class="zoom-control__value">АВТО</span>
+    <div class="hud-body">
+      <!-- Список 18 районов СПб -->
+      <section class="hud-section hud-section--districts">
+        <h2 class="hud-heading">РАЙОНЫ</h2>
+        <ul id="district-list" class="district-list" aria-label="Список районов Санкт-Петербурга"></ul>
+        <div class="hud-actions-row">
+          <button id="btn-all-city" class="sys-btn sys-btn--compact" type="button">ВЕСЬ ГОРОД</button>
+          <button id="btn-random-place" class="sys-btn sys-btn--compact" type="button" title="Выбрать случайное неоткрытое место">КУДА ПОЙТИ?</button>
         </div>
-        <input
-          type="range"
-          id="zoom-slider"
-          class="sys-range"
-          min="10.25"
-          max="16"
-          step="0.25"
-          value="10.25"
-          aria-label="Масштаб при открытии района"
-        >
-      </div>
+      </section>
 
-      <div class="zoom-control zoom-control--compact">
-        <div class="zoom-control__header">
-          <label for="icon-scale-slider" class="zoom-control__label">РАЗМЕР ЗНАЧКОВ</label>
-          <span id="icon-scale-value" class="zoom-control__value">120%</span>
-        </div>
-        <input
-          type="range"
-          id="icon-scale-slider"
-          class="sys-range"
-          min="0.8"
-          max="2"
-          step="0.1"
-          value="1.2"
-          aria-label="Размер значков на карте"
-        >
-      </div>
-    </section>
+      <div class="hud-divider hud-divider--desktop"></div>
 
-    <!-- Нижняя панель: звук и резервное сохранение прогресса -->
-    <div class="hud-footer">
-      <button id="btn-sound" class="sys-btn sys-btn--icon" type="button" title="Звук включён" aria-label="Переключить звук" aria-pressed="true"></button>
-      <button id="btn-export-progress" class="sys-btn sys-btn--compact" type="button" title="Сохранить прогресс в JSON">ЭКСПОРТ</button>
-      <button id="btn-import-progress" class="sys-btn sys-btn--compact" type="button" title="Загрузить прогресс из JSON">ИМПОРТ</button>
-      <input type="file" id="input-import-progress" accept=".json,application/json" hidden>
+      <!-- Фильтры: на мобильных — вторая колонка рядом с районами -->
+      <div class="hud-filters-col">
+        <!-- Фильтры по типам знаков вопроса -->
+        <section class="hud-section">
+          <h2 class="hud-heading">ЗНАКИ ?</h2>
+          <div id="tier-filters" class="tier-filters"></div>
+        </section>
+
+        <div class="hud-divider"></div>
+
+        <!-- Фильтры по категориям и статусу -->
+        <section class="hud-section">
+          <h2 class="hud-heading">КАТЕГОРИИ</h2>
+          <div id="category-filters" class="category-filters"></div>
+
+          <label class="checkbox-row checkbox-row--separated">
+            <input type="checkbox" id="filter-hide-discovered" class="sys-checkbox">
+            <span class="checkbox-label">Скрыть открытые</span>
+          </label>
+
+          <div class="transit-filters" aria-label="Слои транспорта">
+            <label class="checkbox-row checkbox-row--mini">
+              <input type="checkbox" id="filter-show-metro" class="sys-checkbox" checked>
+              <span class="checkbox-label">Метро</span>
+            </label>
+            <label class="checkbox-row checkbox-row--mini">
+              <input type="checkbox" id="filter-show-rail" class="sys-checkbox" checked>
+              <span class="checkbox-label">Электрички</span>
+            </label>
+            <label class="checkbox-row checkbox-row--mini">
+              <input type="checkbox" id="filter-show-ports" class="sys-checkbox" checked>
+              <span class="checkbox-label">Причалы</span>
+            </label>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <div class="hud-feedback">
-      <a class="hud-feedback__link" href="https://t.me/N6818" target="_blank" rel="noopener noreferrer" title="Написать автору в Telegram по идеям, ошибкам и доработкам карты">Доработки и идеи: Telegram @N6818</a>
+    <!-- Нижняя панель: звук и ссылка на Telegram -->
+    <div class="hud-footer">
+      <button id="btn-sound" class="sys-btn sys-btn--icon" type="button" title="Звук включён" aria-label="Переключить звук" aria-pressed="true"></button>
+      <a class="hud-feedback__link" href="https://t.me/N6818" target="_blank" rel="noopener noreferrer" title="Написать автору в Telegram по идеям, ошибкам и доработкам карты">Доработки: Telegram @N6818</a>
     </div>
   </aside>
 
