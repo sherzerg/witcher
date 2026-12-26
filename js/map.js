@@ -203,6 +203,9 @@
   var districtBadgesLayer = null;
   var directPlacesLayer = null;
   var clusterGroup = null;
+  var allFilteredPlaces = [];
+  var currentDiscoveredSet = new Set();
+  var activePlaceMarkersById = {};
   var metroLayer = null;
   var railLayer = null;
   var portsLayer = null;
@@ -330,18 +333,23 @@
         selectedDistrictBaseZoom = currentSelectedDistrictId ? map.getZoom() : null;
         syncZoomMode();
       } else {
+        syncVisiblePlaceMarkers();
         scheduleDeconfliction();
       }
     });
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Подложка OpenStreetMap с автоматическим резервом на CARTO при недоступности OSM
+    // Подложка OpenStreetMap (единый HTTP/2 хост + увеличенный буфер тайлов для плавного скролла)
+    // с автоматическим резервом на CARTO при недоступности OSM
     var osmTileErrors = 0;
     var osmTileLoaded = false;
-    baseTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    baseTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap',
-      maxZoom: 19
+      maxZoom: 19,
+      keepBuffer: 6,
+      updateWhenZooming: false,
+      updateWhenIdle: false
     }).addTo(map);
 
     baseTileLayer.on('tileload', function () {
@@ -353,13 +361,16 @@
         return;
       }
       osmTileErrors += 1;
-      if (osmTileErrors >= 6) {
+      if (osmTileErrors >= 4) {
         usingFallbackTiles = true;
         map.removeLayer(baseTileLayer);
         baseTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
           attribution: '&copy; OpenStreetMap &copy; CARTO',
           subdomains: 'abcd',
-          maxZoom: 19
+          maxZoom: 19,
+          keepBuffer: 6,
+          updateWhenZooming: false,
+          updateWhenIdle: false
         }).addTo(map);
       }
     });
@@ -432,19 +443,16 @@
     }
 
     if (directPlacesLayer) {
-      if (!worldMode && currentSelectedDistrictId) {
+      if (!worldMode) {
         if (!map.hasLayer(directPlacesLayer)) map.addLayer(directPlacesLayer);
+        syncVisiblePlaceMarkers();
       } else if (map.hasLayer(directPlacesLayer)) {
         map.removeLayer(directPlacesLayer);
       }
     }
 
-    if (clusterGroup) {
-      if (!worldMode && !currentSelectedDistrictId) {
-        if (!map.hasLayer(clusterGroup)) map.addLayer(clusterGroup);
-      } else if (map.hasLayer(clusterGroup)) {
-        map.removeLayer(clusterGroup);
-      }
+    if (clusterGroup && map.hasLayer(clusterGroup)) {
+      map.removeLayer(clusterGroup);
     }
 
     if (metroLayer) {
@@ -1119,85 +1127,125 @@
     syncZoomMode();
   }
 
-  function renderPlaces(places, discoveredSet) {
-    if (!clusterGroup || !directPlacesLayer) {
+  function createPlaceMarker(place, isDiscovered) {
+    var icon;
+    var tooltipText;
+    var zOffset = 100;
+
+    if (isDiscovered) {
+      var catSvg = MapIcons[place.category] || MapIcons.history;
+      icon = L.divIcon({
+        html:
+          '<div class="marker-discovered-wrap">' +
+          '<div class="marker-discovered">' + catSvg + '</div>' +
+          '<span class="marker-discovered__label">' + escapeHtml(place.name) + '</span>' +
+          '</div>',
+        className: 'custom-marker',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      tooltipText = escapeHtml(place.name);
+    } else {
+      var tier = place.tier || 'standard';
+      var unknownSvg = MapIcons.unknownStandard;
+      tooltipText = 'Неизвестное место';
+
+      if (tier === 'famous') {
+        unknownSvg = MapIcons.unknownFamous;
+        zOffset = 90;
+        tooltipText = 'Известное место';
+      } else if (tier === 'unusual') {
+        unknownSvg = MapIcons.unknownUnusual;
+        zOffset = 120;
+        tooltipText = 'Неординарное место';
+      }
+
+      icon = L.divIcon({
+        html: '<div class="marker-unknown marker-unknown--' + tier + '">' + unknownSvg + '</div>',
+        className: 'custom-marker',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+    }
+
+    var marker = L.marker([place.lat, place.lng], {
+      icon: icon,
+      zIndexOffset: isDiscovered ? 75 : zOffset
+    });
+    marker._isDiscovered = isDiscovered;
+
+    if (!IS_TOUCH_DEVICE || isDiscovered) {
+      marker.bindTooltip(tooltipText, {
+        direction: 'top',
+        offset: [0, -10],
+        className: 'map-tooltip'
+      });
+    }
+
+    marker.on('click', function () {
+      marker.closeTooltip();
+      clearTargetHighlight();
+      callbacks.onPlaceClick(place);
+    });
+
+    return marker;
+  }
+
+  // Инкрементальная отрисовка маркеров в видимой области (+45% буфер):
+  // при перетаскивании в любой соседний район его знаки «?» видны сразу и без лагов
+  function syncVisiblePlaceMarkers() {
+    if (!map || !directPlacesLayer || isWorldMapMode()) {
       return;
     }
 
-    directPlacesLayer.clearLayers();
-    clusterGroup.clearLayers();
+    var paddedBounds = map.getBounds().pad(0.45);
+    var shouldKeep = {};
 
-    var markers = places.map(function (place) {
-      var isDiscovered = discoveredSet.has(place.id);
-      var icon;
-      var tooltipText;
-
-      if (isDiscovered) {
-        var catSvg = MapIcons[place.category] || MapIcons.history;
-        icon = L.divIcon({
-          html:
-            '<div class="marker-discovered-wrap">' +
-            '<div class="marker-discovered">' + catSvg + '</div>' +
-            '<span class="marker-discovered__label">' + escapeHtml(place.name) + '</span>' +
-            '</div>',
-          className: 'custom-marker',
-          iconSize: [22, 22],
-          iconAnchor: [11, 11]
-        });
-        tooltipText = escapeHtml(place.name);
-      } else {
-        var tier = place.tier || 'standard';
-        var unknownSvg = MapIcons.unknownStandard;
-        var zOffset = 100;
-        tooltipText = 'Неизвестное место';
-
-        if (tier === 'famous') {
-          unknownSvg = MapIcons.unknownFamous;
-          zOffset = 90;
-          tooltipText = 'Известное место';
-        } else if (tier === 'unusual') {
-          unknownSvg = MapIcons.unknownUnusual;
-          zOffset = 120;
-          tooltipText = 'Неординарное место';
-        }
-
-        icon = L.divIcon({
-          html: '<div class="marker-unknown marker-unknown--' + tier + '">' + unknownSvg + '</div>',
-          className: 'custom-marker',
-          iconSize: [20, 20],
-          iconAnchor: [10, 10]
-        });
+    for (var i = 0; i < allFilteredPlaces.length; i += 1) {
+      var place = allFilteredPlaces[i];
+      if (!paddedBounds.contains([place.lat, place.lng])) {
+        continue;
       }
+      shouldKeep[place.id] = true;
+      var isDiscovered = currentDiscoveredSet.has(place.id);
+      var existing = activePlaceMarkersById[place.id];
 
-      var marker = L.marker([place.lat, place.lng], {
-        icon: icon,
-        zIndexOffset: isDiscovered ? 75 : zOffset
-      });
-      if (!IS_TOUCH_DEVICE || isDiscovered) {
-        marker.bindTooltip(tooltipText, {
-          direction: 'top',
-          offset: [0, -10],
-          className: 'map-tooltip'
-        });
+      if (existing && existing._isDiscovered === isDiscovered) {
+        continue;
       }
-
-      marker.on('click', function () {
-        marker.closeTooltip();
-        clearTargetHighlight();
-        callbacks.onPlaceClick(place);
-      });
-
-      return marker;
-    });
-
-    if (currentSelectedDistrictId) {
-      markers.forEach(function (marker) {
-        directPlacesLayer.addLayer(marker);
-      });
-    } else {
-      clusterGroup.addLayers(markers);
+      if (existing) {
+        directPlacesLayer.removeLayer(existing);
+      }
+      var marker = createPlaceMarker(place, isDiscovered);
+      activePlaceMarkersById[place.id] = marker;
+      directPlacesLayer.addLayer(marker);
     }
 
+    var ids = Object.keys(activePlaceMarkersById);
+    for (var k = 0; k < ids.length; k += 1) {
+      var id = ids[k];
+      if (!shouldKeep[id]) {
+        directPlacesLayer.removeLayer(activePlaceMarkersById[id]);
+        delete activePlaceMarkersById[id];
+      }
+    }
+  }
+
+  function renderPlaces(places, discoveredSet) {
+    if (!directPlacesLayer) {
+      return;
+    }
+
+    allFilteredPlaces = Array.isArray(places) ? places : [];
+    currentDiscoveredSet = discoveredSet instanceof Set ? discoveredSet : new Set();
+
+    if (isWorldMapMode()) {
+      directPlacesLayer.clearLayers();
+      activePlaceMarkersById = {};
+      return;
+    }
+
+    syncVisiblePlaceMarkers();
     scheduleDeconfliction();
   }
 

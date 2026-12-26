@@ -68,6 +68,7 @@
     showPorts: true,
     markerScale: 1.2,
     activePlaceId: null,
+    imageRequestId: 0,
     lastRandomPlaceId: null,
     bannerTimer: null,
     trophyBannerTimer: null,
@@ -282,9 +283,6 @@
 
   function getFilteredPlaces() {
     return state.places.filter(function (place) {
-      if (state.selectedDistrictId && place.district !== state.selectedDistrictId) {
-        return false;
-      }
       if (!state.activeTiers.has(place.tier || 'standard')) {
         return false;
       }
@@ -794,6 +792,9 @@
 
   function pickRandomUndiscoveredPlace() {
     var candidates = getFilteredPlaces().filter(function (place) {
+      if (state.selectedDistrictId && place.district !== state.selectedDistrictId) {
+        return false;
+      }
       return !state.discoveredIds.has(place.id);
     });
     if (candidates.length === 0) {
@@ -826,6 +827,7 @@
     if (dom.cardImageLoading) {
       dom.cardImageLoading.hidden = true;
     }
+    dom.cardImage.classList.remove('is-loading');
     dom.cardImage.hidden = true;
     dom.cardFallbackIcon.innerHTML = window.MapIcons[place.category] || window.MapIcons.history;
     dom.cardImageFallback.hidden = false;
@@ -859,35 +861,41 @@
     // Ссылка для построения пешего маршрута в Яндекс.Картах
     dom.btnRoute.href = 'https://yandex.ru/maps/?rtext=~' + place.lat + ',' + place.lng + '&rtt=pd';
 
-    // Загрузка фото с плоским индикатором загрузки и заглушкой при ошибке
+    // Загрузка фото с плоским индикатором загрузки и защитой от устаревших колбэков
+    state.imageRequestId += 1;
+    var reqId = state.imageRequestId;
+
     dom.cardImage.onload = function () {
+      if (reqId !== state.imageRequestId) return;
       if (dom.cardImageLoading) {
         dom.cardImageLoading.hidden = true;
       }
+      dom.cardImage.classList.remove('is-loading');
       dom.cardImage.hidden = false;
       dom.cardImageFallback.hidden = true;
     };
     dom.cardImage.onerror = function () {
+      if (reqId !== state.imageRequestId) return;
       showImageFallback(place);
     };
 
     if (place.image) {
       dom.cardImageFallback.hidden = true;
-      dom.cardImage.hidden = true;
+      dom.cardImage.hidden = false;
+      dom.cardImage.classList.add('is-loading');
       if (dom.cardImageLoading) {
         dom.cardImageLoading.hidden = false;
       }
       dom.cardImage.alt = place.name;
-      dom.cardImage.src = '';
       dom.cardImage.src = place.image;
       if (dom.cardImage.complete && dom.cardImage.naturalWidth > 0) {
         if (dom.cardImageLoading) {
           dom.cardImageLoading.hidden = true;
         }
-        dom.cardImage.hidden = false;
+        dom.cardImage.classList.remove('is-loading');
       }
     } else {
-      dom.cardImage.src = '';
+      dom.cardImage.removeAttribute('src');
       showImageFallback(place);
     }
 
