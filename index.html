@@ -120,7 +120,7 @@
     <div class="hud-footer">
       <div class="hud-footer__left">
         <button id="btn-sound" class="sys-btn sys-btn--icon" type="button" title="Звук включён" aria-label="Переключить звук" aria-pressed="true"></button>
-        <button id="btn-share" class="sys-btn sys-btn--mini" type="button" title="Перенос прогресса по ссылке и QR-коду">ПЕРЕНОС</button>
+        <button id="btn-share" class="sys-btn sys-btn--mini" type="button" title="Сохранить прогресс ссылкой или перенести по QR-коду">СОХРАНИТЬ</button>
       </div>
       <a class="hud-feedback__link" href="https://t.me/N6818" target="_blank" rel="noopener noreferrer" title="Написать автору в Telegram по идеям, ошибкам и доработкам карты">Доработки: Telegram @N6818</a>
     </div>
@@ -196,24 +196,31 @@
       <button id="btn-close-share" class="card-close" type="button" aria-label="Закрыть окно переноса" title="Закрыть (Esc)">×</button>
 
       <header class="rewards-modal__header">
-        <h2 id="share-modal-title" class="rewards-modal__title">ПЕРЕНОС ПРОГРЕССА</h2>
-        <p class="share-modal__subtitle">Передайте открытые места между телефоном и компьютером без регистрации</p>
+        <h2 id="share-modal-title" class="rewards-modal__title">СОХРАНИТЬ И ПЕРЕНЕСТИ</h2>
+        <p class="share-modal__subtitle">
+          Отметки хранятся в этом браузере. Чтобы не потерять их при очистке кэша или перенести на другое устройство, сохраните ссылку или отсканируйте QR-код.
+        </p>
       </header>
 
       <div id="share-empty" class="share-section" hidden>
         <p class="share-text">
-          Пока не отмечено ни одного места. Откройте хотя бы одну точку, чтобы получить ссылку и QR-код.
+          Пока не отмечено ни одного места. Откройте любую точку и нажмите <strong>«Был здесь»</strong> — после этого здесь появится ссылка и QR-код для сохранения.
         </p>
       </div>
 
       <div id="share-panel" class="share-section" hidden>
         <div class="share-row">
-          <input id="share-url" class="sys-input share-input" type="text" readonly aria-label="Ссылка для переноса прогресса">
-          <button id="btn-share-copy" class="sys-btn" type="button">КОПИЯ</button>
+          <input id="share-url" class="sys-input share-input" type="text" readonly aria-label="Ссылка для сохранения прогресса">
+          <button id="btn-share-copy" class="sys-btn" type="button">КОПИРОВАТЬ</button>
         </div>
         <div id="share-qr-box" class="share-qr-box" aria-label="QR-код для переноса прогресса"></div>
+        <ol class="share-steps">
+          <li>Нажмите <strong>«КОПИРОВАТЬ»</strong> и отправьте ссылку себе (например, в «Избранное» в Telegram) — это ваш бэкап.</li>
+          <li>Или отсканируйте QR-код камерой второго устройства.</li>
+          <li>При открытии ссылки все отмеченные места восстановятся и объединятся автоматически.</li>
+        </ol>
         <p class="share-text share-text--muted">
-          Отсканируйте QR-код на телефоне или откройте ссылку — отмеченные места объединятся автоматически.
+          После новых прогулок нажмите <strong>«СОХРАНИТЬ»</strong> ещё раз — ссылка обновится с новыми точками.
         </p>
       </div>
 
