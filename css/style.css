@@ -1116,6 +1116,32 @@ path.leaflet-interactive:focus {
   color: var(--accent-gold);
 }
 
+/* В режиме активного района соседние районы свёрнуты в чуть более сдержанные гербы-переходы */
+#map.map-district-mode .district-badge {
+  width: 34px;
+  height: 34px;
+  opacity: 0.9;
+}
+
+#map.map-district-mode .district-badge:hover {
+  opacity: 1;
+}
+
+#map.map-district-mode .district-badge__icon {
+  width: 32px;
+  height: 32px;
+}
+
+#map.map-district-mode .district-badge__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+#map.map-district-mode .district-badge__name,
+#map.map-district-mode .district-badge__count {
+  font-size: 10px;
+}
+
 /* ---------- Указатели станций метро (ориентиры «быстрого перехода») ---------- */
 
 .metro-marker-wrapper {

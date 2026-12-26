@@ -8,6 +8,8 @@
   var SPB_CENTER = [59.938, 30.314];
   var SPB_DEFAULT_ZOOM = 10;
   var SPB_WORLD_MAX_ZOOM = 10.5;
+  var STREET_NEIGHBORS_ZOOM = 14.25;
+  var AUTO_EXIT_MAX_ZOOM = 11.75;
   var WORLD_OVERVIEW_BOUNDS = L.latLngBounds([59.68, 29.66], [60.21, 30.72]);
   var SPB_MAX_BOUNDS = L.latLngBounds([59.46, 28.90], [60.42, 31.10]);
   var IS_TOUCH_DEVICE = Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
@@ -310,7 +312,8 @@
     map.on('zoomend', function () {
       if (!isFittingDistrict && currentSelectedDistrictId && selectedDistrictBaseZoom !== null) {
         var zoom = map.getZoom();
-        if (zoom <= selectedDistrictBaseZoom - 0.5 && zoom <= Math.max(worldOverviewZoom + 0.25, 10.5)) {
+        var exitThreshold = Math.max(worldOverviewZoom + 0.25, Math.min(AUTO_EXIT_MAX_ZOOM, selectedDistrictBaseZoom - 0.5));
+        if (zoom <= selectedDistrictBaseZoom - 0.5 && zoom <= exitThreshold) {
           currentSelectedDistrictId = null;
           selectedDistrictBaseZoom = null;
           if (districtsLayer) {
@@ -414,7 +417,11 @@
     if (!map) {
       return true;
     }
-    return !currentSelectedDistrictId && map.getZoom() <= 11.25;
+    return !currentSelectedDistrictId && map.getZoom() < STREET_NEIGHBORS_ZOOM;
+  }
+
+  function isStreetZoom() {
+    return Boolean(map && map.getZoom() >= STREET_NEIGHBORS_ZOOM);
   }
 
   function syncZoomMode() {
@@ -424,8 +431,11 @@
 
     var zoom = map.getZoom();
     var worldMode = isWorldMapMode();
+    var streetZoom = isStreetZoom();
+    var districtMode = !worldMode && Boolean(currentSelectedDistrictId) && !streetZoom;
 
     mapEl.classList.toggle('map-world-mode', worldMode);
+    mapEl.classList.toggle('map-district-mode', districtMode);
     mapEl.classList.toggle('map-zoom-overview', worldMode && zoom <= 10.75);
     mapEl.classList.toggle('map-zoom-compact', worldMode && zoom <= 10.0);
     mapEl.classList.toggle('map-show-discovered-labels', !worldMode && zoom >= 13);
@@ -434,8 +444,9 @@
     mapEl.classList.toggle('map-show-metro-labels', !worldMode && zoom >= 14.5);
     mapEl.classList.toggle('map-zoom-far', zoom <= 11.25);
 
+    // Гербы районов: на обзоре города — все 18; в выбранном районе (< 14.25) — 17 соседних
     if (districtBadgesLayer) {
-      if (worldMode) {
+      if (worldMode || districtMode) {
         if (!map.hasLayer(districtBadgesLayer)) map.addLayer(districtBadgesLayer);
       } else if (map.hasLayer(districtBadgesLayer)) {
         map.removeLayer(districtBadgesLayer);
@@ -448,6 +459,8 @@
         syncVisiblePlaceMarkers();
       } else if (map.hasLayer(directPlacesLayer)) {
         map.removeLayer(directPlacesLayer);
+        directPlacesLayer.clearLayers();
+        activePlaceMarkersById = {};
       }
     }
 
@@ -689,6 +702,11 @@
     districtBadgesLayer.clearLayers();
 
     districtMetaList.forEach(function (meta) {
+      // В выбранном районе скрываем его собственный герб, оставляя 17 гербов соседей для перехода в 1 клик
+      if (currentSelectedDistrictId && meta.id === currentSelectedDistrictId) {
+        return;
+      }
+
       var stat = currentStats[meta.id] || { discovered: 0, total: 0 };
       var pct = stat.total > 0 ? Math.floor((stat.discovered / stat.total) * 100) : 0;
       var isCleared = stat.total > 0 && stat.discovered === stat.total;
@@ -1191,18 +1209,23 @@
     return marker;
   }
 
-  // Инкрементальная отрисовка маркеров в видимой области (+45% буфер):
-  // при перетаскивании в любой соседний район его знаки «?» видны сразу и без лагов
+  // Логика показа маркеров (Вариант 2):
+  // - На обзоре района (zoom < 14.25): только знаки активного района (соседи свёрнуты в гербы)
+  // - На уровне улиц (zoom >= 14.25): активный + ближайшие соседние точки в видимой области
   function syncVisiblePlaceMarkers() {
     if (!map || !directPlacesLayer || isWorldMapMode()) {
       return;
     }
 
-    var paddedBounds = map.getBounds().pad(0.45);
+    var streetZoom = isStreetZoom();
+    var paddedBounds = map.getBounds().pad(streetZoom ? 0.35 : 0.45);
     var shouldKeep = {};
 
     for (var i = 0; i < allFilteredPlaces.length; i += 1) {
       var place = allFilteredPlaces[i];
+      if (!streetZoom && currentSelectedDistrictId && place.district !== currentSelectedDistrictId) {
+        continue;
+      }
       if (!paddedBounds.contains([place.lat, place.lng])) {
         continue;
       }
@@ -1346,6 +1369,7 @@
       isFittingDistrict = false;
       selectedDistrictBaseZoom = map.getZoom();
     }
+    renderDistrictBadges();
     syncZoomMode();
   }
 
@@ -1453,6 +1477,7 @@
     worldOverviewZoom = map.getZoom();
     map.setMinZoom(worldOverviewZoom);
     isFittingDistrict = false;
+    renderDistrictBadges();
     syncZoomMode();
   }
 
