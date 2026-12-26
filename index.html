@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#151412">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
-  <!-- Leaflet и Leaflet.markercluster через CDN -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <!-- Leaflet и Leaflet.markercluster локально -->
+  <link rel="stylesheet" href="css/vendor/leaflet.min.css">
+  <link rel="stylesheet" href="css/vendor/MarkerCluster.css">
 
   <!-- Стили приложения -->
   <link rel="stylesheet" href="css/style.css">
@@ -136,6 +136,7 @@
     </header>
 
     <div id="card-image-wrap" class="card-image-wrap">
+      <div id="card-image-loading" class="card-image-loading" hidden>Загрузка фото…</div>
       <img id="card-image" class="card-image" alt="" loading="lazy">
       <div id="card-image-fallback" class="card-image-fallback" hidden>
         <span id="card-fallback-icon" class="card-fallback-icon"></span>
@@ -228,9 +229,9 @@
     </div>
   </div>
 
-  <!-- Скрипты библиотек (Leaflet через CDN; QR-генератор — локально, грузится сразу с сайтом) -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <!-- Скрипты библиотек локально (грузятся сразу с сайтом без внешних CDN) -->
+  <script src="js/vendor/leaflet.min.js"></script>
+  <script src="js/vendor/leaflet.markercluster.min.js"></script>
   <script src="js/vendor/qrcode.min.js"></script>
 
   <!-- Модули приложения (строгий порядок загрузки) -->

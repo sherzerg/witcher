@@ -71,6 +71,7 @@
     lastRandomPlaceId: null,
     bannerTimer: null,
     trophyBannerTimer: null,
+    saveReminderTimer: null,
     achievementsResult: null,
     unlockedAchievementIds: new Set(),
     rewardsTab: 'all',
@@ -123,6 +124,7 @@
     dom.cardTitle = document.getElementById('card-title');
     dom.cardSubtitle = document.getElementById('card-subtitle');
     dom.cardImage = document.getElementById('card-image');
+    dom.cardImageLoading = document.getElementById('card-image-loading');
     dom.cardImageFallback = document.getElementById('card-image-fallback');
     dom.cardFallbackIcon = document.getElementById('card-fallback-icon');
     dom.cardQuote = document.getElementById('card-quote');
@@ -173,6 +175,9 @@
     if (!dom.shareModal || !window.ProgressShare) return;
     closeMobileHud();
     setShareMessage('');
+    if (dom.btnShare) {
+      dom.btnShare.classList.remove('is-save-hint');
+    }
 
     if (state.discoveredIds.size === 0) {
       dom.shareEmpty.hidden = false;
@@ -818,6 +823,9 @@
   }
 
   function showImageFallback(place) {
+    if (dom.cardImageLoading) {
+      dom.cardImageLoading.hidden = true;
+    }
     dom.cardImage.hidden = true;
     dom.cardFallbackIcon.innerHTML = window.MapIcons[place.category] || window.MapIcons.history;
     dom.cardImageFallback.hidden = false;
@@ -851,8 +859,11 @@
     // Ссылка для построения пешего маршрута в Яндекс.Картах
     dom.btnRoute.href = 'https://yandex.ru/maps/?rtext=~' + place.lat + ',' + place.lng + '&rtt=pd';
 
-    // Загрузка фото с аккуратной плоской заглушкой при ошибке
+    // Загрузка фото с плоским индикатором загрузки и заглушкой при ошибке
     dom.cardImage.onload = function () {
+      if (dom.cardImageLoading) {
+        dom.cardImageLoading.hidden = true;
+      }
       dom.cardImage.hidden = false;
       dom.cardImageFallback.hidden = true;
     };
@@ -862,10 +873,21 @@
 
     if (place.image) {
       dom.cardImageFallback.hidden = true;
-      dom.cardImage.hidden = false;
+      dom.cardImage.hidden = true;
+      if (dom.cardImageLoading) {
+        dom.cardImageLoading.hidden = false;
+      }
       dom.cardImage.alt = place.name;
+      dom.cardImage.src = '';
       dom.cardImage.src = place.image;
+      if (dom.cardImage.complete && dom.cardImage.naturalWidth > 0) {
+        if (dom.cardImageLoading) {
+          dom.cardImageLoading.hidden = true;
+        }
+        dom.cardImage.hidden = false;
+      }
     } else {
+      dom.cardImage.src = '';
       showImageFallback(place);
     }
 
@@ -907,6 +929,21 @@
 
     saveDiscoveredIds();
     refreshView({ announceRewards: !wasDiscovered });
+
+    if (!wasDiscovered && state.discoveredIds.size > 0 && state.discoveredIds.size % 5 === 0) {
+      if (dom.btnShare) {
+        dom.btnShare.classList.add('is-save-hint');
+      }
+      if (!state.trophyBannerTimer) {
+        if (state.saveReminderTimer) {
+          clearTimeout(state.saveReminderTimer);
+        }
+        state.saveReminderTimer = setTimeout(function () {
+          showBanner('СОВЕТ: НАЖМИТЕ «СОХРАНИТЬ», ЧТОБЫ НЕ ПОТЕРЯТЬ ПРОГРЕСС', 3200);
+          state.saveReminderTimer = null;
+        }, 2700);
+      }
+    }
   }
 
   function closeMobileHud() {

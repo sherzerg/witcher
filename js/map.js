@@ -10,6 +10,7 @@
   var SPB_WORLD_MAX_ZOOM = 10.5;
   var WORLD_OVERVIEW_BOUNDS = L.latLngBounds([59.68, 29.66], [60.21, 30.72]);
   var SPB_MAX_BOUNDS = L.latLngBounds([59.46, 28.90], [60.42, 31.10]);
+  var IS_TOUCH_DEVICE = Boolean(window.matchMedia && window.matchMedia('(hover: none)').matches);
 
   // Единый набор минималистичных плоских SVG (одинаковая толщина линий stroke-width="1.75")
   var MapIcons = {
@@ -194,6 +195,8 @@
 
   var map = null;
   var mapEl = null;
+  var baseTileLayer = null;
+  var usingFallbackTiles = false;
   var fogRenderer = null;
   var outsideMaskLayer = null;
   var districtsLayer = null;
@@ -333,11 +336,33 @@
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Подложка OpenStreetMap (цветовой фильтр задан только для .leaflet-tile-pane в CSS)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Подложка OpenStreetMap с автоматическим резервом на CARTO при недоступности OSM
+    var osmTileErrors = 0;
+    var osmTileLoaded = false;
+    baseTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap',
       maxZoom: 19
     }).addTo(map);
+
+    baseTileLayer.on('tileload', function () {
+      osmTileLoaded = true;
+    });
+
+    baseTileLayer.on('tileerror', function () {
+      if (usingFallbackTiles || osmTileLoaded) {
+        return;
+      }
+      osmTileErrors += 1;
+      if (osmTileErrors >= 6) {
+        usingFallbackTiles = true;
+        map.removeLayer(baseTileLayer);
+        baseTileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19
+        }).addTo(map);
+      }
+    });
 
     // Прямой слой для выбранного района: все точки видны сразу без кластеризации
     directPlacesLayer = L.layerGroup();
@@ -393,7 +418,8 @@
     mapEl.classList.toggle('map-zoom-overview', worldMode && zoom <= 10.75);
     mapEl.classList.toggle('map-zoom-compact', worldMode && zoom <= 10.0);
     mapEl.classList.toggle('map-show-discovered-labels', !worldMode && zoom >= 13);
-    mapEl.classList.toggle('map-show-transit-labels', !worldMode && zoom >= 13.5);
+    mapEl.classList.toggle('map-show-rail-labels', !worldMode && zoom >= 13.5);
+    mapEl.classList.toggle('map-show-port-labels', !worldMode && zoom >= 14.5);
     mapEl.classList.toggle('map-show-metro-labels', !worldMode && zoom >= 14.5);
     mapEl.classList.toggle('map-zoom-far', zoom <= 11.25);
 
@@ -771,6 +797,7 @@
       });
 
       marker.on('click', function () {
+        marker.closeTooltip();
         var targetZoom = Math.max(map.getZoom(), 14);
         map.setView([station.lat, station.lng], targetZoom, { animate: true });
       });
@@ -825,6 +852,7 @@
       });
 
       marker.on('click', function () {
+        marker.closeTooltip();
         var targetZoom = Math.max(map.getZoom(), 14);
         map.setView([station.lat, station.lng], targetZoom, { animate: true });
       });
@@ -872,6 +900,7 @@
       });
 
       marker.on('click', function () {
+        marker.closeTooltip();
         var targetZoom = Math.max(map.getZoom(), 14);
         map.setView([port.lat, port.lng], targetZoom, { animate: true });
       });
@@ -1144,13 +1173,16 @@
         icon: icon,
         zIndexOffset: isDiscovered ? 75 : zOffset
       });
-      marker.bindTooltip(tooltipText, {
-        direction: 'top',
-        offset: [0, -10],
-        className: 'map-tooltip'
-      });
+      if (!IS_TOUCH_DEVICE || isDiscovered) {
+        marker.bindTooltip(tooltipText, {
+          direction: 'top',
+          offset: [0, -10],
+          className: 'map-tooltip'
+        });
+      }
 
       marker.on('click', function () {
+        marker.closeTooltip();
         clearTargetHighlight();
         callbacks.onPlaceClick(place);
       });
@@ -1170,10 +1202,15 @@
   }
 
   function getFitPadding() {
-    var leftPad = window.innerWidth > 768 ? 278 : 26;
+    if (window.innerWidth > 768) {
+      return {
+        paddingTopLeft: [288, 36],
+        paddingBottomRight: [36, 74]
+      };
+    }
     return {
-      paddingTopLeft: [leftPad, 30],
-      paddingBottomRight: [30, 30]
+      paddingTopLeft: [20, 62],
+      paddingBottomRight: [20, 26]
     };
   }
 
@@ -1355,13 +1392,14 @@
     isFittingDistrict = true;
     currentSelectedDistrictId = null;
     selectedDistrictBaseZoom = null;
-    map.setMinZoom(9.25);
-    var leftPad = window.innerWidth > 768 ? 278 : 16;
-    var bottomPad = window.innerWidth > 768 ? 76 : 24;
+    var isDesktop = window.innerWidth > 768;
+    map.setMinZoom(isDesktop ? 9.25 : 8.25);
+    var padTopLeft = isDesktop ? [288, 28] : [36, 66];
+    var padBottomRight = isDesktop ? [28, 76] : [36, 36];
     map.fitBounds(WORLD_OVERVIEW_BOUNDS, {
-      paddingTopLeft: [leftPad, 28],
-      paddingBottomRight: [28, bottomPad],
-      maxZoom: SPB_WORLD_MAX_ZOOM,
+      paddingTopLeft: padTopLeft,
+      paddingBottomRight: padBottomRight,
+      maxZoom: isDesktop ? SPB_WORLD_MAX_ZOOM : 9.25,
       animate: false
     });
     worldOverviewZoom = map.getZoom();

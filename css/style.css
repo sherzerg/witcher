@@ -187,7 +187,7 @@ path.leaflet-interactive:focus {
   flex-direction: column;
 }
 
-.hud-close-mobile {
+.card-close.hud-close-mobile {
   display: none;
 }
 
@@ -285,8 +285,8 @@ path.leaflet-interactive:focus {
   margin: 0 0 8px;
   padding: 0 4px 0 0;
   overflow-y: auto;
-  min-height: 70px;
-  max-height: 112px;
+  min-height: 72px;
+  max-height: 120px;
   scrollbar-width: thin;
   scrollbar-color: var(--panel-border) #141210;
 }
@@ -307,17 +307,19 @@ path.leaflet-interactive:focus {
 
 .district-item {
   width: 100%;
+  height: 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 3px 5px;
-  margin-bottom: 1px;
+  padding: 0 5px;
+  margin-bottom: 0;
   border: 1px solid transparent;
   background-color: transparent;
   color: var(--text-main);
   font-family: var(--font-body);
   font-size: 13px;
+  line-height: 1;
   text-align: left;
   cursor: pointer;
   border-radius: 0;
@@ -478,6 +480,17 @@ path.leaflet-interactive:focus {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+}
+
+.sys-btn.is-save-hint {
+  background-color: #C9A45C;
+  color: #000000;
+  border-top-color: #E8D29D;
+  border-left-color: #E8D29D;
+}
+
+.sys-btn.is-save-hint:hover {
+  background-color: #D7B46E;
 }
 
 .hud-feedback__link {
@@ -648,18 +661,21 @@ path.leaflet-interactive:focus {
 
 .card-close {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 24px;
-  height: 24px;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   background-color: transparent;
   border: 1px solid transparent;
   border-radius: 0;
   color: var(--text-muted);
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .card-close:hover {
@@ -709,6 +725,22 @@ path.leaflet-interactive:focus {
 }
 
 .card-image[hidden] {
+  display: none;
+}
+
+.card-image-loading {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  background-color: #161410;
+}
+
+.card-image-loading[hidden] {
   display: none;
 }
 
@@ -1256,7 +1288,8 @@ path.leaflet-interactive:focus {
 }
 
 .transit-marker:hover .transit-marker__label,
-#map.map-show-transit-labels .transit-marker__label {
+#map.map-show-rail-labels .transit-marker--rail .transit-marker__label,
+#map.map-show-port-labels .transit-marker--port .transit-marker__label {
   display: block;
 }
 
@@ -1722,12 +1755,13 @@ path.leaflet-interactive:focus {
 
   .hud-toggle {
     display: inline-flex;
+    top: calc(16px + env(safe-area-inset-top, 0px));
     padding: 5px 9px;
     font-size: 11px;
   }
 
   .map-quick-nav {
-    top: 12px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
     right: 12px;
     bottom: auto;
     left: auto;
@@ -1748,19 +1782,33 @@ path.leaflet-interactive:focus {
     padding: 6px 5px 4px 7px;
   }
 
-  .hud-close-mobile {
-    display: block;
-    top: 6px;
-    right: 6px;
+  .card-close {
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    border: 1px solid var(--panel-border);
+    background-color: #1F1C17;
+    color: var(--accent-gold);
+  }
+
+  .card-close.hud-close-mobile {
+    display: inline-flex;
+    top: 12px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
   }
 
   .hud-panel {
-    top: 46px;
+    top: calc(58px + env(safe-area-inset-top, 0px));
     left: 8px;
     right: 8px;
     width: auto;
     max-height: 46vh;
-    padding: 8px 10px;
+    padding: 10px 10px 8px;
     overflow-y: auto;
     display: none;
   }
@@ -1772,11 +1820,16 @@ path.leaflet-interactive:focus {
   .hud-progress-title {
     font-size: 13px;
     margin-bottom: 4px;
-    padding-right: 24px;
+    padding-right: 44px;
+  }
+
+  .hud-panel .progress-bar {
+    width: calc(100% - 44px);
   }
 
   .hud-rank-row {
-    margin-top: 4px;
+    margin-top: 5px;
+    padding-right: 44px;
   }
 
   .hud-divider {
@@ -1801,14 +1854,15 @@ path.leaflet-interactive:focus {
   }
 
   .district-list {
-    min-height: 110px;
-    max-height: 134px;
+    min-height: 100px;
+    max-height: 120px;
     margin-bottom: 5px;
   }
 
   .district-item {
+    height: 20px;
     font-size: 11px;
-    padding: 2px 4px;
+    padding: 0 4px;
     gap: 4px;
   }
 
@@ -1874,20 +1928,71 @@ path.leaflet-interactive:focus {
     padding: 14px 14px 18px;
   }
 
+  .card-header {
+    padding-right: 44px;
+  }
+
   .rewards-modal {
-    padding: 10px;
+    align-items: flex-start;
+    padding: calc(48px + env(safe-area-inset-top, 0px)) 10px 16px;
   }
 
   .rewards-modal__dialog {
-    max-height: calc(100vh - 20px);
-    padding: 12px 12px 10px;
+    max-height: calc(100vh - 68px);
+    max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px));
+    padding: 14px 12px 12px;
+  }
+
+  .rewards-modal__header {
+    padding-right: 44px;
   }
 
   .rewards-modal__title {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .rewards-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* Компактные значки 18 районов на узких экранах без обрезания краёв */
+  #map.map-world-mode .district-badge {
+    width: 26px;
+    height: 26px;
+  }
+
+  #map.map-world-mode .district-badge__icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  #map.map-world-mode .district-badge__icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  #map.map-world-mode .district-badge--plate-left .district-badge__plate,
+  #map.map-world-mode .district-badge--plate-right .district-badge__plate {
+    top: 100%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translateX(-50%);
+    margin: 2px 0 0;
+  }
+
+  #map.map-world-mode .district-badge__plate {
+    padding: 0 3px;
+    gap: 2px;
+  }
+
+  #map.map-world-mode .district-badge__name,
+  #map.map-world-mode .district-badge__count {
+    font-size: 8.5px;
+    letter-spacing: 0.01em;
+  }
+
+  #map.map-zoom-compact .district-badge__name {
+    display: none;
   }
 }
