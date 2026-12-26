@@ -1,0 +1,17 @@
+{
+  "name": "Карта Санкт-Петербурга — Знаки вопроса",
+  "short_name": "Карта СПб",
+  "description": "Интерактивная карта достопримечательностей Санкт-Петербурга в стиле «Ведьмака 3».",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1A1815",
+  "theme_color": "#151412",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

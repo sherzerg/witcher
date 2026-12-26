@@ -1,0 +1,658 @@
+[
+  {
+    "id": "rail-terminal-baltiysky",
+    "name": "Балтийский вокзал",
+    "district": "admiralteysky",
+    "type": "terminal",
+    "lat": 59.9065,
+    "lng": 30.2983
+  },
+  {
+    "id": "rail-terminal-vitebsky",
+    "name": "Витебский вокзал",
+    "district": "admiralteysky",
+    "type": "terminal",
+    "lat": 59.9196,
+    "lng": 30.3296
+  },
+  {
+    "id": "rail-terminal-ladozhsky",
+    "name": "Ладожский вокзал",
+    "district": "krasnogvardeysky",
+    "type": "terminal",
+    "lat": 59.9324,
+    "lng": 30.4395
+  },
+  {
+    "id": "rail-terminal-moskovsky",
+    "name": "Московский вокзал",
+    "district": "tsentralny",
+    "type": "terminal",
+    "lat": 59.9298,
+    "lng": 30.3621
+  },
+  {
+    "id": "rail-terminal-finlyandsky",
+    "name": "Финляндский вокзал",
+    "district": "kalininsky",
+    "type": "terminal",
+    "lat": 59.9557,
+    "lng": 30.3562
+  },
+  {
+    "id": "rail-14-km",
+    "name": "14 км",
+    "district": "vyborgsky",
+    "type": "halt",
+    "lat": 60.06444,
+    "lng": 30.27934
+  },
+  {
+    "id": "rail-aleksandrovskaya",
+    "name": "Александровская",
+    "district": "pushkinsky",
+    "type": "station",
+    "lat": 59.73095,
+    "lng": 30.33846
+  },
+  {
+    "id": "rail-aeroport",
+    "name": "Аэропорт",
+    "district": "moskovsky",
+    "type": "station",
+    "lat": 59.81335,
+    "lng": 30.32273
+  },
+  {
+    "id": "rail-beloostrov",
+    "name": "Белоостров",
+    "district": "kurortny",
+    "type": "station",
+    "lat": 60.14433,
+    "lng": 30.01368
+  },
+  {
+    "id": "rail-borovaya",
+    "name": "Боровая",
+    "district": "frunzensky",
+    "type": "halt",
+    "lat": 59.90579,
+    "lng": 30.33839
+  },
+  {
+    "id": "rail-bronevaya",
+    "name": "Броневая",
+    "district": "kirovsky",
+    "type": "station",
+    "lat": 59.87603,
+    "lng": 30.29279
+  },
+  {
+    "id": "rail-bronka",
+    "name": "Бронка",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.92869,
+    "lng": 29.65251
+  },
+  {
+    "id": "rail-vozduhoplavatelnyy-park",
+    "name": "Воздухоплавательный парк",
+    "district": "frunzensky",
+    "type": "halt",
+    "lat": 59.89078,
+    "lng": 30.34569
+  },
+  {
+    "id": "rail-gorelovo",
+    "name": "Горелово",
+    "district": "krasnoselsky",
+    "type": "station",
+    "lat": 59.77911,
+    "lng": 30.12554
+  },
+  {
+    "id": "rail-gorskaya",
+    "name": "Горская",
+    "district": "primorsky",
+    "type": "halt",
+    "lat": 60.03917,
+    "lng": 29.97737
+  },
+  {
+    "id": "rail-dachnoe",
+    "name": "Дачное",
+    "district": "kirovsky",
+    "type": "halt",
+    "lat": 59.8371,
+    "lng": 30.27137
+  },
+  {
+    "id": "rail-dibuny",
+    "name": "Дибуны",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.12217,
+    "lng": 30.12804
+  },
+  {
+    "id": "rail-dudergof",
+    "name": "Дудергоф",
+    "district": "krasnoselsky",
+    "type": "halt",
+    "lat": 59.70233,
+    "lng": 30.11833
+  },
+  {
+    "id": "rail-zelenogorsk",
+    "name": "Зеленогорск",
+    "district": "kurortny",
+    "type": "station",
+    "lat": 60.2055,
+    "lng": 29.70047
+  },
+  {
+    "id": "rail-izhorskiy-zavod",
+    "name": "Ижорский завод",
+    "district": "kolpinsky",
+    "type": "halt",
+    "lat": 59.76223,
+    "lng": 30.5797
+  },
+  {
+    "id": "rail-izhory",
+    "name": "Ижоры",
+    "district": "kolpinsky",
+    "type": "station",
+    "lat": 59.80803,
+    "lng": 30.56243
+  },
+  {
+    "id": "rail-kolpino",
+    "name": "Колпино",
+    "district": "kolpinsky",
+    "type": "station",
+    "lat": 59.74979,
+    "lng": 30.61448
+  },
+  {
+    "id": "rail-komarovo",
+    "name": "Комарово",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.18456,
+    "lng": 29.80904
+  },
+  {
+    "id": "rail-kondakopshino",
+    "name": "Кондакопшино",
+    "district": "pushkinsky",
+    "type": "halt",
+    "lat": 59.6955,
+    "lng": 30.28589
+  },
+  {
+    "id": "rail-krasnoe-selo",
+    "name": "Красное Село",
+    "district": "krasnoselsky",
+    "type": "station",
+    "lat": 59.73112,
+    "lng": 30.10409
+  },
+  {
+    "id": "rail-kronshtadtskaya-koloniya",
+    "name": "Кронштадтская колония",
+    "district": "petrodvortsovy",
+    "type": "halt",
+    "lat": 59.92537,
+    "lng": 29.69926
+  },
+  {
+    "id": "rail-kupchino",
+    "name": "Купчино",
+    "district": "frunzensky",
+    "type": "halt",
+    "lat": 59.82976,
+    "lng": 30.37626
+  },
+  {
+    "id": "rail-kurort",
+    "name": "Курорт",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.11114,
+    "lng": 29.95485
+  },
+  {
+    "id": "rail-kushelevka",
+    "name": "Кушелевка",
+    "district": "kalininsky",
+    "type": "station",
+    "lat": 59.99046,
+    "lng": 30.35477
+  },
+  {
+    "id": "rail-lanskaya",
+    "name": "Ланская",
+    "district": "vyborgsky",
+    "type": "station",
+    "lat": 59.99496,
+    "lng": 30.32758
+  },
+  {
+    "id": "rail-lahta",
+    "name": "Лахта",
+    "district": "primorsky",
+    "type": "station",
+    "lat": 59.99458,
+    "lng": 30.15254
+  },
+  {
+    "id": "rail-levashovo",
+    "name": "Левашово",
+    "district": "vyborgsky",
+    "type": "station",
+    "lat": 60.10432,
+    "lng": 30.21862
+  },
+  {
+    "id": "rail-leninskiy-prospekt",
+    "name": "Ленинский проспект",
+    "district": "kirovsky",
+    "type": "halt",
+    "lat": 59.85317,
+    "lng": 30.28862
+  },
+  {
+    "id": "rail-lesnoe",
+    "name": "Лесное",
+    "district": "pushkinsky",
+    "type": "halt",
+    "lat": 59.67682,
+    "lng": 30.25805
+  },
+  {
+    "id": "rail-ligovo",
+    "name": "Лигово",
+    "district": "krasnoselsky",
+    "type": "station",
+    "lat": 59.82327,
+    "lng": 30.18091
+  },
+  {
+    "id": "rail-lisiy-nos",
+    "name": "Лисий Нос",
+    "district": "primorsky",
+    "type": "station",
+    "lat": 60.01443,
+    "lng": 30.01243
+  },
+  {
+    "id": "rail-martyshkino",
+    "name": "Мартышкино",
+    "district": "petrodvortsovy",
+    "type": "halt",
+    "lat": 59.90282,
+    "lng": 29.80654
+  },
+  {
+    "id": "rail-metallostroy",
+    "name": "Металлострой",
+    "district": "kolpinsky",
+    "type": "halt",
+    "lat": 59.7886,
+    "lng": 30.53865
+  },
+  {
+    "id": "rail-mihaylovskaya-dacha",
+    "name": "Михайловская Дача",
+    "district": "petrodvortsovy",
+    "type": "halt",
+    "lat": 59.8536,
+    "lng": 29.99627
+  },
+  {
+    "id": "rail-novaya-derevnya",
+    "name": "Новая Деревня",
+    "district": "primorsky",
+    "type": "station",
+    "lat": 59.99175,
+    "lng": 30.29683
+  },
+  {
+    "id": "rail-novaya-lahta",
+    "name": "Новая Лахта",
+    "district": "primorsky",
+    "type": "halt",
+    "lat": 59.9896,
+    "lng": 30.17438
+  },
+  {
+    "id": "rail-novaya-ohta",
+    "name": "Новая Охта",
+    "district": "krasnogvardeysky",
+    "type": "halt",
+    "lat": 60.03314,
+    "lng": 30.4376
+  },
+  {
+    "id": "rail-novyy-petergof",
+    "name": "Новый Петергоф",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.86371,
+    "lng": 29.92846
+  },
+  {
+    "id": "rail-obuhovo",
+    "name": "Обухово",
+    "district": "nevsky",
+    "type": "halt",
+    "lat": 59.84944,
+    "lng": 30.45319
+  },
+  {
+    "id": "rail-ozerki",
+    "name": "Озерки",
+    "district": "vyborgsky",
+    "type": "halt",
+    "lat": 60.03916,
+    "lng": 30.30168
+  },
+  {
+    "id": "rail-olgino",
+    "name": "Ольгино",
+    "district": "primorsky",
+    "type": "halt",
+    "lat": 59.99576,
+    "lng": 30.13043
+  },
+  {
+    "id": "rail-oranienbaum",
+    "name": "Ораниенбаум",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.91767,
+    "lng": 29.77168
+  },
+  {
+    "id": "rail-oranienbaum-ii",
+    "name": "Ораниенбаум II",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.92041,
+    "lng": 29.75043
+  },
+  {
+    "id": "rail-pavlovsk",
+    "name": "Павловск",
+    "district": "pushkinsky",
+    "type": "station",
+    "lat": 59.69355,
+    "lng": 30.43277
+  },
+  {
+    "id": "rail-pargolovo",
+    "name": "Парголово",
+    "district": "vyborgsky",
+    "type": "station",
+    "lat": 60.08119,
+    "lng": 30.2586
+  },
+  {
+    "id": "rail-parovoznyy-muzey",
+    "name": "Паровозный музей",
+    "district": "pushkinsky",
+    "type": "halt",
+    "lat": 59.78765,
+    "lng": 30.39747
+  },
+  {
+    "id": "rail-pesochnaya",
+    "name": "Песочная",
+    "district": "vyborgsky",
+    "type": "halt",
+    "lat": 60.11755,
+    "lng": 30.15149
+  },
+  {
+    "id": "rail-piskaryovka",
+    "name": "Пискарёвка",
+    "district": "kalininsky",
+    "type": "station",
+    "lat": 59.9882,
+    "lng": 30.42501
+  },
+  {
+    "id": "rail-pontonnaya",
+    "name": "Понтонная",
+    "district": "kolpinsky",
+    "type": "halt",
+    "lat": 59.78566,
+    "lng": 30.625
+  },
+  {
+    "id": "rail-predportovaya",
+    "name": "Предпортовая",
+    "district": "moskovsky",
+    "type": "station",
+    "lat": 59.83278,
+    "lng": 30.29023
+  },
+  {
+    "id": "rail-prospekt-slavy",
+    "name": "Проспект Славы",
+    "district": "frunzensky",
+    "type": "halt",
+    "lat": 59.85174,
+    "lng": 30.36557
+  },
+  {
+    "id": "rail-razliv",
+    "name": "Разлив",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.07887,
+    "lng": 29.96823
+  },
+  {
+    "id": "rail-repino",
+    "name": "Репино",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.17296,
+    "lng": 29.8684
+  },
+  {
+    "id": "rail-rzhevka",
+    "name": "Ржевка",
+    "district": "krasnogvardeysky",
+    "type": "station",
+    "lat": 59.98082,
+    "lng": 30.5158
+  },
+  {
+    "id": "rail-ruchi",
+    "name": "Ручьи",
+    "district": "krasnogvardeysky",
+    "type": "station",
+    "lat": 60.00406,
+    "lng": 30.44079
+  },
+  {
+    "id": "rail-rybatskoe",
+    "name": "Рыбацкое",
+    "district": "nevsky",
+    "type": "station",
+    "lat": 59.83127,
+    "lng": 30.50116
+  },
+  {
+    "id": "rail-sapyornaya",
+    "name": "Сапёрная",
+    "district": "kolpinsky",
+    "type": "station",
+    "lat": 59.77282,
+    "lng": 30.67829
+  },
+  {
+    "id": "rail-sergievo",
+    "name": "Сергиево",
+    "district": "krasnoselsky",
+    "type": "halt",
+    "lat": 59.83347,
+    "lng": 30.0906
+  },
+  {
+    "id": "rail-sestroretsk",
+    "name": "Сестрорецк",
+    "district": "kurortny",
+    "type": "station",
+    "lat": 60.09309,
+    "lng": 29.95853
+  },
+  {
+    "id": "rail-skachki",
+    "name": "Скачки",
+    "district": "krasnoselsky",
+    "type": "halt",
+    "lat": 59.75169,
+    "lng": 30.11663
+  },
+  {
+    "id": "rail-slavyanka",
+    "name": "Славянка",
+    "district": "kolpinsky",
+    "type": "station",
+    "lat": 59.8073,
+    "lng": 30.51273
+  },
+  {
+    "id": "rail-solnechnoe",
+    "name": "Солнечное",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.15813,
+    "lng": 29.94465
+  },
+  {
+    "id": "rail-sosnovaya-polyana",
+    "name": "Сосновая Поляна",
+    "district": "krasnoselsky",
+    "type": "halt",
+    "lat": 59.82473,
+    "lng": 30.14633
+  },
+  {
+    "id": "rail-staraya-derevnya",
+    "name": "Старая Деревня",
+    "district": "primorsky",
+    "type": "halt",
+    "lat": 59.98802,
+    "lng": 30.2536
+  },
+  {
+    "id": "rail-staryy-petergof",
+    "name": "Старый Петергоф",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.87969,
+    "lng": 29.86232
+  },
+  {
+    "id": "rail-strelna",
+    "name": "Стрельна",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.84731,
+    "lng": 30.03193
+  },
+  {
+    "id": "rail-tarhovka",
+    "name": "Тарховка",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.06215,
+    "lng": 29.97337
+  },
+  {
+    "id": "rail-udelnaya",
+    "name": "Удельная",
+    "district": "vyborgsky",
+    "type": "halt",
+    "lat": 60.01754,
+    "lng": 30.31339
+  },
+  {
+    "id": "rail-ulyanka",
+    "name": "Ульянка",
+    "district": "kirovsky",
+    "type": "halt",
+    "lat": 59.82458,
+    "lng": 30.22051
+  },
+  {
+    "id": "rail-universitetskaya",
+    "name": "Университетская",
+    "district": "petrodvortsovy",
+    "type": "station",
+    "lat": 59.88654,
+    "lng": 29.83262
+  },
+  {
+    "id": "rail-ust-tosnenskaya",
+    "name": "Усть-Тосненская",
+    "district": "kolpinsky",
+    "type": "halt",
+    "lat": 59.76836,
+    "lng": 30.72026
+  },
+  {
+    "id": "rail-ushkovo",
+    "name": "Ушково",
+    "district": "kurortny",
+    "type": "halt",
+    "lat": 60.22078,
+    "lng": 29.62462
+  },
+  {
+    "id": "rail-tsarskoe-selo",
+    "name": "Царское Село",
+    "district": "pushkinsky",
+    "type": "station",
+    "lat": 59.72304,
+    "lng": 30.42968
+  },
+  {
+    "id": "rail-tsarskoselskaya",
+    "name": "Царскосельская",
+    "district": "pushkinsky",
+    "type": "station",
+    "lat": 59.74139,
+    "lng": 30.42006
+  },
+  {
+    "id": "rail-shuvalovo",
+    "name": "Шувалово",
+    "district": "vyborgsky",
+    "type": "station",
+    "lat": 60.04656,
+    "lng": 30.29764
+  },
+  {
+    "id": "rail-shushary",
+    "name": "Шушары",
+    "district": "pushkinsky",
+    "type": "station",
+    "lat": 59.8058,
+    "lng": 30.38847
+  },
+  {
+    "id": "rail-yahtennaya",
+    "name": "Яхтенная",
+    "district": "primorsky",
+    "type": "halt",
+    "lat": 59.99182,
+    "lng": 30.22099
+  }
+]

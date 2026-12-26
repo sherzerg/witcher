@@ -1,0 +1,106 @@
+[
+  {
+    "id": "port-petergof-lower",
+    "name": "Пристань «Нижний парк»",
+    "note": "Метеоры из центра СПб (Петергоф)",
+    "district": "petrodvortsovy",
+    "lat": 59.8902,
+    "lng": 29.9096
+  },
+  {
+    "id": "port-kronstadt-forts",
+    "name": "Причал «Остров фортов»",
+    "note": "Метеоры к фортам и в центр СПб",
+    "district": "kronshtadtsky",
+    "lat": 59.9922,
+    "lng": 29.7495
+  },
+  {
+    "id": "port-kronstadt-winter",
+    "name": "Зимняя пристань",
+    "note": "Паром и прогулки по фортам Кронштадта",
+    "district": "kronshtadtsky",
+    "lat": 59.9885,
+    "lng": 29.7662
+  },
+  {
+    "id": "port-lomonosov",
+    "name": "Пристань Ломоносов",
+    "note": "Водная переправа на Кронштадт и в залив",
+    "district": "petrodvortsovy",
+    "lat": 59.9209,
+    "lng": 29.7764
+  },
+  {
+    "id": "port-dvortsovaya",
+    "name": "Дворцовая пристань",
+    "note": "Метеоры в Петергоф и Кронштадт",
+    "district": "admiralteysky",
+    "lat": 59.9401,
+    "lng": 30.3086
+  },
+  {
+    "id": "port-senatskaya",
+    "name": "Сенатская пристань",
+    "note": "Скоростные метеоры и рейсы по Неве",
+    "district": "admiralteysky",
+    "lat": 59.9371,
+    "lng": 30.3008
+  },
+  {
+    "id": "port-hermitage-lower",
+    "name": "Причал «Эрмитаж Нижний»",
+    "note": "Рейсы в Петергоф, Кронштадт и по реке",
+    "district": "tsentralny",
+    "lat": 59.9419,
+    "lng": 30.3137
+  },
+  {
+    "id": "port-kunstkamera",
+    "name": "Причал «Кунсткамера»",
+    "note": "Пассажирский причал на Стрелке ВО",
+    "district": "vasileostrovsky",
+    "lat": 59.9414,
+    "lng": 30.3046
+  },
+  {
+    "id": "port-petropavlovka",
+    "name": "Причал «Петропавловская крепость»",
+    "note": "Причал у Заячьего острова",
+    "district": "petrogradsky",
+    "lat": 59.9488,
+    "lng": 30.3168
+  },
+  {
+    "id": "port-summer-garden",
+    "name": "Причал «Летний сад»",
+    "note": "Пассажирский причал на Дворцовой наб.",
+    "district": "tsentralny",
+    "lat": 59.9478,
+    "lng": 30.3358
+  },
+  {
+    "id": "port-krestovsky",
+    "name": "Причал «Крестовский остров»",
+    "note": "Водные рейсы у Невской губы",
+    "district": "petrogradsky",
+    "lat": 59.9693,
+    "lng": 30.2216
+  },
+  {
+    "id": "port-rechnoy-vokzal",
+    "name": "Речной вокзал",
+    "note": "Круизные теплоходы и прогулки по Неве",
+    "district": "nevsky",
+    "lat": 59.8742,
+    "lng": 30.4648
+  },
+  {
+    "id": "port-utkina-zavod",
+    "name": "Причал «Уткина Заводь»",
+    "note": "Пассажирский речной терминал на Неве",
+    "district": "nevsky",
+    "lat": 59.878,
+    "lng": 30.4937
+  }
+]
