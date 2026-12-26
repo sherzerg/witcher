@@ -250,6 +250,21 @@
         </div>
       </div>
 
+      <div class="cloud-section cloud-share">
+        <span class="cloud-label">Быстрый перенос (без почты)</span>
+        <button id="btn-cloud-share" class="sys-btn sys-btn--wide" type="button">ПОКАЗАТЬ ССЫЛКУ И QR</button>
+        <div id="cloud-share-panel" class="cloud-share__panel" hidden>
+          <div class="cloud-share__row">
+            <input id="cloud-share-url" class="sys-input cloud-share__input" type="text" readonly aria-label="Ссылка для переноса прогресса">
+            <button id="btn-cloud-copy" class="sys-btn" type="button">КОПИЯ</button>
+          </div>
+          <div id="cloud-qr-box" class="cloud-qr-box" aria-label="QR-код для переноса прогресса"></div>
+          <p class="cloud-text cloud-text--muted">
+            Отсканируйте QR-код на телефоне или откройте ссылку — отмеченные места объединятся автоматически.
+          </p>
+        </div>
+      </div>
+
       <p id="cloud-message" class="cloud-message" role="status" aria-live="polite" hidden></p>
     </div>
   </div>

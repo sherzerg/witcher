@@ -10,9 +10,11 @@
   var TABLE_NAME = 'user_progress';
   var PUSH_DEBOUNCE_MS = 600;
   var SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';
+  var QR_SDK_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
 
   var client = null;
   var sdkPromise = null;
+  var qrSdkPromise = null;
   var currentUser = null;
   var syncStatus = 'unconfigured'; // unconfigured | offline-sdk | signed-out | loading | syncing | synced | error
   var syncMessage = '';
@@ -413,6 +415,170 @@
     }
   }
 
+  function loadQrSdk() {
+    if (typeof window.qrcode === 'function') {
+      return Promise.resolve(true);
+    }
+    if (qrSdkPromise) {
+      return qrSdkPromise;
+    }
+    qrSdkPromise = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = QR_SDK_URL;
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.onload = function () {
+        resolve(typeof window.qrcode === 'function');
+      };
+      script.onerror = function () {
+        qrSdkPromise = null;
+        resolve(false);
+      };
+      document.head.appendChild(script);
+    });
+    return qrSdkPromise;
+  }
+
+  function bytesToBase64Url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 1) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+  }
+
+  function base64UrlToBytes(str) {
+    var padded = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (padded.length % 4 !== 0) {
+      padded += '=';
+    }
+    var bin = atob(padded);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i += 1) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  function buildShareUrl(places, discoveredIds) {
+    var list = Array.isArray(places) ? places : [];
+    var ids = discoveredIds instanceof Set ? discoveredIds : new Set(discoveredIds || []);
+    var base = window.location.origin + window.location.pathname;
+    if (list.length === 0 || ids.size === 0) {
+      return base;
+    }
+
+    var sortedIds = list.map(function (p) { return p.id; }).sort();
+    var matchedIndices = [];
+    for (var i = 0; i < sortedIds.length; i += 1) {
+      if (ids.has(sortedIds[i])) {
+        matchedIndices.push(i);
+      }
+    }
+    if (matchedIndices.length === 0) {
+      return base;
+    }
+
+    // Короткий формат (список индексов) для небольшого числа мест
+    var sparseToken = 's1.' + matchedIndices.map(function (idx) { return idx.toString(36); }).join(',');
+
+    // Компактная битовая маска для большого числа мест (<= ~255 символов на 1506 точек)
+    var byteLen = Math.ceil(sortedIds.length / 8);
+    var bytes = new Uint8Array(byteLen);
+    var lastNonZero = 0;
+    for (var j = 0; j < matchedIndices.length; j += 1) {
+      var idx = matchedIndices[j];
+      var bIdx = Math.floor(idx / 8);
+      bytes[bIdx] |= (1 << (idx % 8));
+      if (bIdx > lastNonZero) {
+        lastNonZero = bIdx;
+      }
+    }
+    var trimmed = bytes.slice(0, lastNonZero + 1);
+    var bitToken = 'b1.' + bytesToBase64Url(trimmed);
+
+    var token = sparseToken.length <= bitToken.length ? sparseToken : bitToken;
+    return base + '#sync=' + token;
+  }
+
+  function parseShareHash(places) {
+    var hash = window.location.hash || '';
+    var match = hash.match(/[#&]sync=([a-z0-9._,-]+)/i);
+    if (!match) {
+      return null;
+    }
+    var token = match[1];
+    var list = Array.isArray(places) ? places : [];
+    if (list.length === 0) {
+      return null;
+    }
+    var sortedIds = list.map(function (p) { return p.id; }).sort();
+    var decoded = [];
+
+    try {
+      if (token.indexOf('s1.') === 0) {
+        var rawParts = token.slice(3).split(',');
+        for (var i = 0; i < rawParts.length; i += 1) {
+          var part = rawParts[i];
+          if (!part) continue;
+          var idx = parseInt(part, 36);
+          if (Number.isInteger(idx) && idx >= 0 && idx < sortedIds.length) {
+            decoded.push(sortedIds[idx]);
+          }
+        }
+      } else if (token.indexOf('b1.') === 0) {
+        var bytes = base64UrlToBytes(token.slice(3));
+        for (var b = 0; b < bytes.length; b += 1) {
+          var val = bytes[b];
+          if (val === 0) continue;
+          for (var bit = 0; bit < 8; bit += 1) {
+            if (val & (1 << bit)) {
+              var pIdx = b * 8 + bit;
+              if (pIdx < sortedIds.length) {
+                decoded.push(sortedIds[pIdx]);
+              }
+            }
+          }
+        }
+      } else {
+        return null;
+      }
+    } catch (err) {
+      return null;
+    }
+
+    return normalizeIds(decoded);
+  }
+
+  function clearShareHash() {
+    try {
+      var hash = window.location.hash || '';
+      if (!/[#&]sync=/i.test(hash)) return;
+      var cleanUrl = window.location.pathname + window.location.search;
+      window.history.replaceState(null, '', cleanUrl);
+    } catch (err) {
+      // Игнорируем ограничения истории браузера
+    }
+  }
+
+  async function renderQrInto(container, text) {
+    if (!container) return { ok: false, error: 'Контейнер не найден.' };
+    var loaded = await loadQrSdk();
+    if (!loaded || typeof window.qrcode !== 'function') {
+      return { ok: false, error: 'Не удалось загрузить генератор QR. Скопируйте ссылку вручную.' };
+    }
+    try {
+      var qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      var svgMarkup = qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+      container.innerHTML = svgMarkup;
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: 'Слишком длинная ссылка для QR-кода. Используйте копирование.' };
+    }
+  }
+
   window.CloudSync = {
     init: init,
     ensureClient: ensureClient,
@@ -422,6 +588,10 @@
     verifyOtp: verifyOtp,
     signOut: signOut,
     pullAndMerge: pullAndMerge,
-    schedulePush: schedulePush
+    schedulePush: schedulePush,
+    buildShareUrl: buildShareUrl,
+    parseShareHash: parseShareHash,
+    clearShareHash: clearShareHash,
+    renderQrInto: renderQrInto
   };
 })();

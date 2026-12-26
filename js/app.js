@@ -126,6 +126,11 @@
     dom.cloudRemoteCount = document.getElementById('cloud-remote-count');
     dom.btnCloudSyncNow = document.getElementById('btn-cloud-sync-now');
     dom.btnCloudLogout = document.getElementById('btn-cloud-logout');
+    dom.btnCloudShare = document.getElementById('btn-cloud-share');
+    dom.cloudSharePanel = document.getElementById('cloud-share-panel');
+    dom.cloudShareUrl = document.getElementById('cloud-share-url');
+    dom.btnCloudCopy = document.getElementById('btn-cloud-copy');
+    dom.cloudQrBox = document.getElementById('cloud-qr-box');
     dom.cloudMessage = document.getElementById('cloud-message');
     dom.banner = document.getElementById('discovery-banner');
     dom.placeCard = document.getElementById('place-card');
@@ -269,9 +274,56 @@
     if (!window.CloudSync || !window.CloudSync.getState().user) {
       setCloudMessage('', false);
     }
+    if (dom.cloudSharePanel && !dom.cloudSharePanel.hidden) {
+      refreshShareLinkAndQr();
+    }
     renderCloudUI();
     dom.cloudModal.hidden = false;
     dom.cloudModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function refreshShareLinkAndQr() {
+    if (!window.CloudSync || !dom.cloudSharePanel || !dom.cloudShareUrl || !dom.cloudQrBox) return;
+    if (state.discoveredIds.size === 0) {
+      dom.cloudSharePanel.hidden = true;
+      setCloudMessage('Сначала отметьте хотя бы одно место, чтобы создать ссылку и QR-код.', false);
+      return;
+    }
+    var url = window.CloudSync.buildShareUrl(state.places, state.discoveredIds);
+    dom.cloudShareUrl.value = url;
+    dom.cloudSharePanel.hidden = false;
+    dom.cloudQrBox.textContent = 'Генерируем QR...';
+    window.CloudSync.renderQrInto(dom.cloudQrBox, url).then(function (res) {
+      if (!res.ok) {
+        dom.cloudQrBox.textContent = res.error || 'QR недоступен';
+      }
+    });
+  }
+
+  function importShareHashIfPresent() {
+    if (!window.CloudSync || !window.CloudSync.parseShareHash) return;
+    var incomingIds = window.CloudSync.parseShareHash(state.places);
+    if (!incomingIds) return;
+
+    window.CloudSync.clearShareHash();
+    var added = 0;
+    incomingIds.forEach(function (id) {
+      if (!state.discoveredIds.has(id)) {
+        state.discoveredIds.add(id);
+        added += 1;
+      }
+    });
+
+    if (added > 0) {
+      saveDiscoveredIds();
+      if (window.CloudSync.schedulePush) {
+        window.CloudSync.schedulePush(state.discoveredIds);
+      }
+      refreshView({ announceRewards: false });
+      showBanner('ИЗ ССЫЛКИ ДОБАВЛЕНО: +' + added, 3000);
+    } else {
+      showBanner('ВСЕ МЕСТА ИЗ ССЫЛКИ УЖЕ ОТКРЫТЫ', 2600);
+    }
   }
 
   function closeCloudModal() {
@@ -1071,6 +1123,42 @@
         }
       });
     }
+    if (dom.btnCloudShare) {
+      dom.btnCloudShare.addEventListener('click', function () {
+        if (!dom.cloudSharePanel) return;
+        if (!dom.cloudSharePanel.hidden) {
+          dom.cloudSharePanel.hidden = true;
+          dom.btnCloudShare.textContent = 'ПОКАЗАТЬ ССЫЛКУ И QR';
+          return;
+        }
+        setCloudMessage('', false);
+        refreshShareLinkAndQr();
+        if (!dom.cloudSharePanel.hidden) {
+          dom.btnCloudShare.textContent = 'СКРЫТЬ ССЫЛКУ И QR';
+        }
+      });
+    }
+    if (dom.btnCloudCopy) {
+      dom.btnCloudCopy.addEventListener('click', function () {
+        if (!dom.cloudShareUrl || !dom.cloudShareUrl.value) return;
+        var val = dom.cloudShareUrl.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val)
+            .then(function () {
+              setCloudMessage('Ссылка скопирована.', false);
+            })
+            .catch(function () {
+              dom.cloudShareUrl.select();
+              document.execCommand('copy');
+              setCloudMessage('Ссылка скопирована.', false);
+            });
+        } else {
+          dom.cloudShareUrl.select();
+          document.execCommand('copy');
+          setCloudMessage('Ссылка скопирована.', false);
+        }
+      });
+    }
     if (dom.btnCloseRewards) {
       dom.btnCloseRewards.addEventListener('click', closeRewardsModal);
     }
@@ -1285,6 +1373,8 @@
         window.SpbMap.renderPorts(state.ports, state.showPorts);
         updateMapMarkers();
         window.SpbMap.resetView();
+
+        importShareHashIfPresent();
 
         if (window.CloudSync) {
           window.CloudSync.init({
